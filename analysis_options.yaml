@@ -5,3 +5,8 @@ analyzer:
     # Belongs to another app and is not part of this package.
     - home/**
     - build/**
+
+linter:
+  rules:
+    # People read these designs as a library: every public name explains itself.
+    - public_member_api_docs

@@ -34,6 +34,8 @@ npx degit ao307/flutils_store/lib/<section>/<design> lib/<design>
 - Imports only `package:flutter/…`, `dart:…`, or files inside its own folder.
 - No assets: icons are Flutter's own, drawings are code, images are passed in.
 - Text, colors and callbacks are parameters; colors default to your app's theme.
+- Used like a library: it wraps your own widgets, and every option, callback and
+  controller function is documented in the code.
 - Works right-to-left and left-to-right, in light and dark.
 - Has an entry file named after the folder, and a `README.md` with a sample.
 
