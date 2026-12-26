@@ -7,3 +7,14 @@ pubspec.lock
 .vscode/
 *.iml
 .DS_Store
+
+# Private to this computer: secrets, editor and assistant settings
+.env*
+*.jks
+*.keystore
+key.properties
+.claude/
+.cursor/
+.mcp.json
+CLAUDE.md
+CLAUDE.local.md
