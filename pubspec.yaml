@@ -1,0 +1,18 @@
+name: flutils_store
+description: "Free Flutter designs. Copy one folder into your project and use it."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.4
+
+# Flutter only, on purpose: a design that needs a package is not a folder
+# people can just drop in. test/portability_test.dart enforces it.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

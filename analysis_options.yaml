@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # Belongs to another app and is not part of this package.
+    - home/**
+    - build/**
