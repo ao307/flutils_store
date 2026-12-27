@@ -4,8 +4,13 @@ import 'package:flutils_store/animations/expanding_card_example.dart';
 import 'package:flutils_store/animations/theme_reveal/theme_reveal.dart';
 import 'package:flutils_store/animations/theme_reveal_example.dart';
 import 'package:flutils_store/buttons/slide_to_confirm_example.dart';
+import 'package:flutils_store/inputs/golden_crack_example.dart';
+import 'package:flutils_store/inputs/sun_clock/sun_clock.dart';
+import 'package:flutils_store/inputs/sun_clock_example.dart';
+import 'package:flutils_store/lists/domino_list_example.dart';
 import 'package:flutils_store/navigation/liquid_nav_bar_example.dart';
 import 'package:flutils_store/widgets/stacked_cards_example.dart';
+import 'package:flutils_store/widgets/stitched_frame_example.dart';
 
 final _examples = <String, Widget>{
   'expanding_card': const ExpandingCardExample(),
@@ -13,6 +18,10 @@ final _examples = <String, Widget>{
   'slide_to_confirm': const SlideToConfirmExample(),
   'liquid_nav_bar': const LiquidNavBarExample(),
   'stacked_cards': const StackedCardsExample(),
+  'golden_crack': const GoldenCrackExample(),
+  'stitched_frame': const StitchedFrameExample(),
+  'sun_clock': const SunClockExample(),
+  'domino_list': const DominoListExample(),
 };
 
 Future<void> _pump(
@@ -99,6 +108,69 @@ void main() {
     expect(find.textContaining('Not enough'), findsNothing);
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a wrong code breaks the field and the right one mends it', (
+    tester,
+  ) async {
+    await _pump(tester, const GoldenCrackExample());
+    Future<void> enter(String code) async {
+      await tester.enterText(find.byType(TextField), code);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+    }
+
+    await enter('1111');
+    expect(find.textContaining('That is not it'), findsOneWidget);
+    await enter('2468');
+    expect(find.textContaining('Stronger'), findsOneWidget);
+    expect(find.textContaining('That is not it'), findsNothing);
+  });
+
+  testWidgets('the album is sewn, cut, and sewn again to the end', (
+    tester,
+  ) async {
+    await _pump(tester, const StitchedFrameExample());
+    Future<void> watch(int seconds) async {
+      for (var i = 0; i < seconds * 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await tester.tap(find.text('Send the album'));
+    await watch(2);
+    expect(find.text('0 / 24'), findsNothing);
+    await tester.tap(find.text('Cut the thread'));
+    await watch(3);
+    expect(find.text('0 / 24'), findsOneWidget);
+    await tester.tap(find.text('Send it again'));
+    await watch(9);
+    expect(find.text('24 / 24'), findsOneWidget);
+    expect(find.text('Tied and on its way'), findsOneWidget);
+  });
+
+  testWidgets('the table is booked for where the sun is', (tester) async {
+    await _pump(tester, const SunClockExample());
+    expect(find.text('Book for 9:30 AM'), findsOneWidget);
+    await tester.drag(find.byType(SunClockDial), const Offset(120, 40));
+    await tester.pumpAndSettle();
+    expect(find.text('Book for 9:30 AM'), findsNothing);
+  });
+
+  testWidgets('a packed thing leaves and an undo brings it back', (
+    tester,
+  ) async {
+    await _pump(tester, const DominoListExample());
+    await tester.tap(find.byTooltip('Pack T-shirts'));
+    await tester.pumpAndSettle();
+    expect(find.text('T-shirts'), findsNothing);
+    await tester.tap(find.byTooltip('Take the last one out'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('T-shirts')).dy,
+      greaterThan(tester.getTopLeft(find.text('Passport')).dy),
+    );
   });
 
   testWidgets('the bar changes the page', (tester) async {

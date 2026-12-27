@@ -14,6 +14,12 @@ project: Flutter only, no extra packages, no assets, nothing to set up.
 <tr>
 <td align="center"><a href="lib/animations/theme_reveal"><img src="media/theme_reveal.gif" width="220" alt="Theme reveal"><br>Theme reveal</a></td>
 <td align="center"><a href="lib/widgets/stacked_cards"><img src="media/stacked_cards.gif" width="220" alt="Stacked cards"><br>Stacked cards</a></td>
+<td align="center"><a href="lib/lists/domino_list"><img src="media/domino_list.gif" width="220" alt="Domino list"><br>Domino list</a></td>
+</tr>
+<tr>
+<td align="center"><a href="lib/inputs/golden_crack"><img src="media/golden_crack.gif" width="220" alt="Golden crack"><br>Golden crack</a></td>
+<td align="center"><a href="lib/widgets/stitched_frame"><img src="media/stitched_frame.gif" width="220" alt="Stitched frame"><br>Stitched frame</a></td>
+<td align="center"><a href="lib/inputs/sun_clock"><img src="media/sun_clock.gif" width="220" alt="Sun clock"><br>Sun clock</a></td>
 </tr>
 </table>
 

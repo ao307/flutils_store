@@ -7,6 +7,7 @@
 // Add `--name <design>` to the first to record one design, and its name to the
 // second.
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -17,8 +18,13 @@ import 'package:flutils_store/animations/expanding_card_example.dart';
 import 'package:flutils_store/animations/theme_reveal/theme_reveal.dart';
 import 'package:flutils_store/animations/theme_reveal_example.dart';
 import 'package:flutils_store/buttons/slide_to_confirm_example.dart';
+import 'package:flutils_store/inputs/golden_crack_example.dart';
+import 'package:flutils_store/inputs/sun_clock/sun_clock.dart';
+import 'package:flutils_store/inputs/sun_clock_example.dart';
+import 'package:flutils_store/lists/domino_list_example.dart';
 import 'package:flutils_store/navigation/liquid_nav_bar_example.dart';
 import 'package:flutils_store/widgets/stacked_cards_example.dart';
+import 'package:flutils_store/widgets/stitched_frame_example.dart';
 
 /// Kept in step with `make_gifs.py`: 20 frames a second.
 const _frame = Duration(milliseconds: 50);
@@ -77,6 +83,56 @@ void main() {
     await film.wait(900);
     await film.tap(find.byIcon(Icons.replay_rounded));
     await film.wait(900);
+  });
+
+  _record('golden_crack', const GoldenCrackExample(), (film) async {
+    final field = find.byType(TextField);
+    final door = find.byType(FilledButton);
+    await film.wait(500);
+    await film.type(field, '1234');
+    await film.wait(200);
+    await film.tap(door);
+    await film.wait(2000);
+    await film.type(field, '2468');
+    await film.wait(200);
+    await film.tap(door);
+    await film.wait(3200);
+  });
+
+  _record('stitched_frame', const StitchedFrameExample(), (film) async {
+    final button = find.byType(FilledButton);
+    await film.wait(400);
+    await film.tap(button);
+    await film.wait(3000);
+    await film.tap(button);
+    await film.wait(1200);
+    await film.tap(button);
+    await film.wait(7600);
+  });
+
+  _record('sun_clock', const SunClockExample(), (film) async {
+    await film.wait(500);
+    // From the sun at half past nine, over the top, down past the horizon, and
+    // the moon up to the top.
+    await film.arc(find.byType(SunClockDial), 9.5, 17.6, 1900);
+    await film.wait(500);
+    await film.arc(find.byType(SunClockDial), 5.6, 13, 1600);
+    await film.wait(900);
+    await film.arc(find.byType(SunClockDial), 12, 18.4, 1000);
+    await film.wait(300);
+    await film.arc(find.byType(SunClockDial), 6, 9.5, 700);
+    await film.wait(500);
+  });
+
+  _record('domino_list', const DominoListExample(), (film) async {
+    final packs = find.byIcon(Icons.check_circle_outline_rounded);
+    await film.wait(600);
+    await film.tap(packs.first);
+    await film.wait(2300);
+    await film.tap(packs.at(2));
+    await film.wait(2000);
+    await film.tap(find.byIcon(Icons.undo_rounded));
+    await film.wait(1500);
   });
 
   _record('theme_reveal', null, (film) async {
@@ -241,6 +297,40 @@ class _Film {
   }
 
   Future<void> tap(Finder target) => drag(target, Offset.zero, 150);
+
+  /// Follows the path of the sky between two hours of a day that starts at 6 on
+  /// the left and ends at 18 on the right.
+  Future<void> arc(Finder sky, double from, double to, int milliseconds) async {
+    final box = _tester.getRect(sky);
+    Offset at(double hour) {
+      final angle = (hour - 12) / 12 * math.pi;
+      return Offset(
+        box.center.dx + math.sin(angle) * (box.width / 2 - 40),
+        box.top + box.height * 0.86 - math.cos(angle) * box.height * 0.6,
+      );
+    }
+
+    final gesture = await _tester.startGesture(at(from));
+    final steps = milliseconds ~/ _frame.inMilliseconds;
+    for (var i = 1; i <= steps; i++) {
+      final here = at(
+        from + (to - from) * Curves.easeInOut.transform(i / steps),
+      );
+      await gesture.moveTo(here);
+      _finger.value = here;
+      await _shoot();
+    }
+    await gesture.up();
+    _finger.value = null;
+  }
+
+  /// Types over what is there, one letter at a time.
+  Future<void> type(Finder field, String text) async {
+    for (var i = 1; i <= text.length; i++) {
+      await _tester.enterText(field, text.substring(0, i));
+      await wait(150);
+    }
+  }
 
   /// Slow at both ends, as a hand is.
   Future<void> drag(Finder target, Offset by, int milliseconds) async {
