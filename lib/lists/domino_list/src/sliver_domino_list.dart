@@ -18,7 +18,6 @@ import 'tumble.dart';
 ///     const SliverAppBar(title: Text('To pack')),
 ///     SliverDominoList<Task>(
 ///       items: tasks,
-///       idOf: (task) => task.id,
 ///       itemBuilder: (context, task, index) => TaskCard(task),
 ///     ),
 ///   ],
@@ -29,7 +28,7 @@ class SliverDominoList<T> extends StatefulWidget {
   const SliverDominoList({
     super.key,
     required this.items,
-    required this.idOf,
+    this.idOf,
     required this.itemBuilder,
     this.style = const DominoListStyle(),
     this.onSettled,
@@ -40,8 +39,9 @@ class SliverDominoList<T> extends StatefulWidget {
   final List<T> items;
 
   /// What tells an item from the others, such as its id in your database. Two
-  /// items cannot have the same.
-  final Object Function(T item) idOf;
+  /// items cannot have the same. The item itself by default, which is enough for
+  /// texts and numbers, and for objects that are kept or can be compared.
+  final Object Function(T item)? idOf;
 
   /// Builds the tile of an item. The index is its place in [items]; an item
   /// that is falling out keeps the last it had.
@@ -80,7 +80,7 @@ class _SliverDominoListState<T> extends State<SliverDominoList<T>>
       for (final tile in _tiles)
         if (!tile.leaving) tile.id,
     ];
-    final after = [for (final item in widget.items) widget.idOf(item)];
+    final after = [for (final item in widget.items) _idOf(item)];
     final kept = after.toSet();
     final known = before.toSet();
     final changed =
@@ -113,10 +113,12 @@ class _SliverDominoListState<T> extends State<SliverDominoList<T>>
     super.dispose();
   }
 
+  Object _idOf(T item) => widget.idOf?.call(item) ?? item as Object;
+
   List<Tile<T>> _standing() {
     final tiles = [
       for (final (i, item) in widget.items.indexed)
-        Tile<T>(id: widget.idOf(item), item: item, index: i),
+        Tile<T>(id: _idOf(item), item: item, index: i),
     ];
     assert(
       tiles.map((tile) => tile.id).toSet().length == tiles.length,

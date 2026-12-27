@@ -25,37 +25,27 @@ import 'package:flutter/material.dart';
 
 import 'stitched_frame/stitched_frame.dart';
 
-void main() => runApp(const MaterialApp(home: MyPage()));
-
-class MyPage extends StatefulWidget {
-  const MyPage({super.key});
-
-  @override
-  State<MyPage> createState() => _MyPageState();
-}
-
-class _MyPageState extends State<MyPage> {
-  double _progress = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+void main() => runApp(
+  const MaterialApp(
+    home: Scaffold(
       body: Center(
         child: StitchedFrame(
-          progress: _progress,
-          child: const Padding(
-            padding: EdgeInsets.all(48),
-            child: Text('Sending your photos'),
-          ),
+          progress: 0.6, // yours: what was sent, saved or read so far
+          child: Text('Sending your photos'),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => setState(() => _progress = _progress == 1 ? 0 : 1),
-        child: const Icon(Icons.play_arrow),
-      ),
-    );
-  }
-}
+    ),
+  ),
+);
+```
+
+To show a number that agrees with the seam:
+
+```dart
+StitchedFrame(
+  progress: sent / total,
+  builder: (context, sewn) => Text('${(sewn * 100).round()}%'),
+)
 ```
 
 Give it the progress of your work, from 0 to 1, as often as you like: the needle
@@ -69,6 +59,7 @@ goes there at its own pace. When the work fails, give it 0.
 |---|---|---|
 | `progress` | required | How much is done, 0 to 1 |
 | `child` | required | What is on the cloth |
+| `builder` | none | In place of `child`: built as the needle moves, with how much is sewn |
 | `style` | `StitchedFrameStyle()` | The look and the speed, below |
 | `semanticLabel` | none | What a screen reader calls the progress |
 | `onProgress` | none | How much is really sewn, as the needle moves |
@@ -85,6 +76,7 @@ goes there at its own pace. When the work fails, give it 0.
 | `shadow` | none | Shadows under the cloth |
 | `radius` | `28` | The corners |
 | `inset` | `14` | How far in from the edge the seam runs |
+| `padding` | 22 more than `inset` | The space around what is on the cloth |
 | `stitch`, `gap` | `15`, `8` | The length of a stitch and the space after it |
 | `threadWidth` | `4` | The thickness of the thread |
 | `slant` | `0.14` | How far a stitch leans, in radians; 0 looks machine made |
@@ -97,8 +89,6 @@ goes there at its own pace. When the work fails, give it 0.
 
 ## Good to know
 
-- Pad your content by more than `inset`, so that nothing lies under the seam.
 - The needle and the bow reach a little outside the card: leave some room.
-- Show the number from `onProgress`, not your own, and it agrees with the seam.
 - It sews to the right in a left-to-right app, and to the left in Arabic.
 - With "reduce motion" on in the system, the stitches appear at once.

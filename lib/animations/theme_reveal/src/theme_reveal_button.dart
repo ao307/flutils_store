@@ -17,10 +17,11 @@ typedef ThemeRevealIconBuilder =
 /// without one it still switches.
 ///
 /// ```dart
-/// ThemeRevealButton(
-///   onChanged: (mode) => setState(() => _mode = mode),
-/// )
+/// ThemeRevealButton()
 /// ```
+///
+/// Under a [ThemeReveal.app] that is all. When you keep the mode yourself, take
+/// the new one from [onChanged].
 ///
 /// Its icon is a sun that turns into a moon. To use your own, give [lightIcon]
 /// and [darkIcon], or draw every moment of the change with [iconBuilder].
@@ -28,7 +29,7 @@ class ThemeRevealButton extends StatelessWidget {
   /// Creates the button; it reads the current theme by itself.
   const ThemeRevealButton({
     super.key,
-    required this.onChanged,
+    this.onChanged,
     this.lightIcon,
     this.darkIcon,
     this.iconBuilder,
@@ -50,7 +51,8 @@ class ThemeRevealButton extends StatelessWidget {
 
   /// Called on a tap with the mode to change to: [ThemeMode.light] when the
   /// theme around the button is dark, [ThemeMode.dark] when it is light. Give
-  /// it to your `MaterialApp` straight away. Null disables the button.
+  /// it to your `MaterialApp` straight away, unless a [ThemeReveal.app] above
+  /// does. With neither, the button is disabled.
   final ValueChanged<ThemeMode>? onChanged;
 
   /// Any widget to show while the theme is light, in place of the sun. It
@@ -87,12 +89,23 @@ class ThemeRevealButton extends StatelessWidget {
   /// called once the button is off the screen.
   final VoidCallback? onCompleted;
 
+  /// Whether the nearest reveal is around the app and keeps its mode; one around
+  /// a part of a page is changed by [onChanged].
+  static bool _inApp(BuildContext context) =>
+      context.findAncestorWidgetOfExactType<ThemeReveal>()?.builder != null;
+
   Future<void> _change(BuildContext context, ThemeMode mode) async {
     var changed = false;
-    await ThemeReveal.run(context, () {
+    void tell() {
       changed = true;
       onChanged?.call(mode);
-    }, style: style);
+    }
+
+    if (_inApp(context)) {
+      await ThemeReveal.setMode(context, mode, style: style, onSet: tell);
+    } else {
+      await ThemeReveal.run(context, tell, style: style);
+    }
     // The second half of a double tap changes nothing, and by now the page
     // with this button may be closed.
     if (changed && context.mounted) onCompleted?.call();
@@ -110,7 +123,7 @@ class ThemeRevealButton extends StatelessWidget {
       color: color,
       iconSize: size,
       style: buttonStyle,
-      onPressed: onChanged == null
+      onPressed: onChanged == null && !_inApp(context)
           ? null
           : () => _change(context, isDark ? ThemeMode.light : ThemeMode.dark),
       icon: TweenAnimationBuilder<double>(

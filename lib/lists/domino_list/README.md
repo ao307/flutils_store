@@ -44,7 +44,6 @@ class _MyPageState extends State<MyPage> {
         child: DominoList<String>(
           padding: const EdgeInsets.all(24),
           items: _tasks,
-          idOf: (task) => task,
           itemBuilder: (context, task, index) => Material(
             color: Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(18),
@@ -79,7 +78,7 @@ and `onSettled`.
 | Name | Default | What it does |
 |---|---|---|
 | `items` | required | What to show, in order |
-| `idOf` | required | What tells an item from the others, such as its id |
+| `idOf` | the item itself | What tells an item from the others, such as its id; needed when you make new objects for the same items |
 | `itemBuilder` | required | Builds the tile of an item |
 | `style` | `DominoListStyle()` | How they fall and stand up, below |
 | `padding` | none | The space around the tiles |

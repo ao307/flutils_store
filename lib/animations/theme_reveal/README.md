@@ -25,42 +25,24 @@ import 'package:flutter/material.dart';
 
 import 'theme_reveal/theme_reveal.dart';
 
-void main() => runApp(const MyApp());
-
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  ThemeMode _mode = ThemeMode.light;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-      themeMode: _mode,
+void main() => runApp(
+  // Once, above the app; it keeps the mode itself.
+  ThemeReveal.app(
+    builder: (mode) => MaterialApp(
+      themeMode: mode,
       // Flutter's own fade would mix with the reveal.
       themeAnimationDuration: Duration.zero,
-      // Once, around the whole app.
-      builder: (context, child) => ThemeReveal(child: child!),
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
       home: Scaffold(
         appBar: AppBar(
           title: const Text('Theme reveal'),
-          actions: [
-            ThemeRevealButton(
-              tooltip: 'Switch theme',
-              onChanged: (mode) => setState(() => _mode = mode),
-            ),
-          ],
+          actions: const [ThemeRevealButton()],
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
 ```
 
 The folder does not save the choice: keep it wherever your app keeps its
@@ -74,7 +56,6 @@ Two widgets that take turns, of any kind:
 ThemeRevealButton(
   lightIcon: const Icon(Icons.wb_sunny),
   darkIcon: const Icon(Icons.nightlight),
-  onChanged: changeMode,
 )
 ```
 
@@ -86,7 +67,6 @@ ThemeRevealButton(
     angle: moon * 3.14,
     child: const Icon(Icons.contrast),
   ),
-  onChanged: changeMode,
 )
 ```
 
@@ -97,14 +77,12 @@ you pass:
 
 ```dart
 class DarkRow extends StatelessWidget {
-  const DarkRow({super.key, required this.onChanged});
-
-  final ValueChanged<ThemeMode> onChanged;
+  const DarkRow({super.key});
 
   @override
   Widget build(BuildContext context) => ListTile(
     title: const Text('Go dark'),
-    onTap: () => ThemeReveal.run(context, () => onChanged(ThemeMode.dark)),
+    onTap: () => ThemeReveal.setMode(context, ThemeMode.dark),
   );
 }
 ```
@@ -121,14 +99,17 @@ when the reveal ends.
 
 | Name | Default | What it does |
 |---|---|---|
-| `child` | required | What changes theme, usually the whole app |
+| `builder` | required in `.app` | Builds the app in the mode it is given |
+| `initialMode` | the phone's | The mode the app starts in |
+| `onChanged` | none | The new mode, for example to save it |
+| `child` | required without `.app` | What changes theme, when you keep the mode yourself |
 | `style` | `ThemeRevealStyle()` | The motion of every change |
 
 ### ThemeRevealButton
 
 | Name | Default | What it does |
 |---|---|---|
-| `onChanged` | required | Gives you the mode to change to; `null` disables the button |
+| `onChanged` | none | The new mode; needed only without `ThemeReveal.app` |
 | `lightIcon`, `darkIcon` | the sun and the moon | Your own icons, given together |
 | `iconBuilder` | none | Your own icon at any moment of the change |
 | `size` | `24` | The size of the icon |
@@ -156,6 +137,23 @@ when the reveal ends.
 | `style` | from `ThemeReveal` | The motion of this change |
 
 `ThemeRevealIcon(moon: 0…1)` is the sun/moon alone, to drive as you like.
+
+## When you keep the mode yourself
+
+In a cubit or a provider, for example: put the reveal inside the app, and take
+the new mode from the button.
+
+```dart
+MaterialApp(
+  themeMode: mode,
+  theme: ThemeData.light(),
+  darkTheme: ThemeData.dark(),
+  // Flutter's own fade would mix with the reveal.
+  themeAnimationDuration: Duration.zero,
+  builder: (context, child) => ThemeReveal(child: child!),
+  home: const HomePage(), // with ThemeRevealButton(onChanged: saveMode)
+)
+```
 
 ## Good to know
 

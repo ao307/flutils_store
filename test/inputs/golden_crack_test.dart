@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutils_store/inputs/golden_crack/golden_crack.dart';
 import 'package:flutils_store/inputs/golden_crack/src/crack_shape.dart';
+import 'package:flutils_store/inputs/golden_crack/src/crack_surface.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -185,5 +188,101 @@ void main() {
     expect(style.copyWith(gap: 2).gap, 2);
     expect(style.copyWith(cracks: 6).cracks, 6);
     expect(() => GoldenCrackStyle(cracks: 2), throwsAssertionError);
+  });
+
+  group('the field', () {
+    Future<void> field(WidgetTester tester, GoldenCrack crack) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: Center(child: crack)),
+          ),
+        );
+    GoldenCrackStatus status(WidgetTester tester) =>
+        tester.widget<CrackSurface>(find.byType(CrackSurface)).status;
+
+    testWidgets('breaks, is mended, and is whole again when edited', (
+      tester,
+    ) async {
+      var opened = 0;
+      await field(
+        tester,
+        GoldenCrack.field(
+          check: (text) => text == 'yes',
+          wrongText: 'wrong',
+          rightText: 'right',
+          onRight: () => opened++,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'no');
+      await tester.tap(find.byTooltip('Continue'));
+      await tester.pumpAndSettle();
+      expect(status(tester), GoldenCrackStatus.broken);
+      expect(find.text('wrong'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'yes');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(status(tester), GoldenCrackStatus.mended);
+      expect(find.text('right'), findsOneWidget);
+      expect(opened, 1);
+      await tester.enterText(find.byType(TextField), 'yes!');
+      await tester.pumpAndSettle();
+      expect(status(tester), GoldenCrackStatus.whole);
+    });
+
+    testWidgets('waits for a slow answer and asks once', (tester) async {
+      final answer = Completer<bool>();
+      var asked = 0;
+      await field(
+        tester,
+        GoldenCrack.field(
+          check: (_) {
+            asked++;
+            return answer.future;
+          },
+        ),
+      );
+      await tester.tap(find.byTooltip('Continue'));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.byTooltip('Continue'), warnIfMissed: false);
+      await tester.pump();
+      expect(asked, 1);
+      answer.complete(true);
+      await tester.pumpAndSettle();
+      expect(status(tester), GoldenCrackStatus.mended);
+    });
+
+    testWidgets('can leave the page while it waits', (tester) async {
+      final answer = Completer<bool>();
+      var opened = 0;
+      await field(
+        tester,
+        GoldenCrack.field(check: (_) => answer.future, onRight: () => opened++),
+      );
+      await tester.tap(find.byTooltip('Continue'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox());
+      answer.complete(true);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(opened, 0);
+    });
+
+    testWidgets('its text reads on any surface', (tester) async {
+      for (final (color, ink) in [
+        (const Color(0xFF10204A), const Color(0xFFFFFFFF)),
+        (const Color(0xFFFFF0C0), const Color(0xFF16181D)),
+      ]) {
+        await field(
+          tester,
+          GoldenCrack.field(
+            check: (_) => true,
+            style: GoldenCrackStyle(color: color),
+          ),
+        );
+        final text = tester.widget<TextField>(find.byType(TextField));
+        expect(text.style!.color, ink);
+      }
+    });
   });
 }

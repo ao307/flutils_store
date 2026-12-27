@@ -7,26 +7,20 @@ import 'theme_reveal/theme_reveal.dart';
 /// Runs the example by itself.
 void main() => runApp(const _App());
 
-class _App extends StatefulWidget {
+class _App extends StatelessWidget {
   const _App();
 
   @override
-  State<_App> createState() => _AppState();
-}
-
-class _AppState extends State<_App> {
-  ThemeMode _mode = ThemeMode.light;
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    themeMode: _mode,
-    // The reveal is the animation; Flutter's own fade would run under it.
-    themeAnimationDuration: Duration.zero,
-    theme: ThemeData(colorSchemeSeed: _dusk),
-    darkTheme: ThemeData(colorSchemeSeed: _dusk, brightness: Brightness.dark),
-    builder: (context, page) => ThemeReveal(child: page!),
-    home: ThemeRevealExample(onChanged: (mode) => setState(() => _mode = mode)),
+  Widget build(BuildContext context) => ThemeReveal.app(
+    builder: (mode) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      themeMode: mode,
+      // Flutter's own fade would mix with the reveal.
+      themeAnimationDuration: Duration.zero,
+      theme: ThemeData(colorSchemeSeed: _dusk),
+      darkTheme: ThemeData(colorSchemeSeed: _dusk, brightness: Brightness.dark),
+      home: const ThemeRevealExample(),
+    ),
   );
 }
 
@@ -39,10 +33,10 @@ const _onPicture = Color(0xFFFFFFFF);
 /// It needs a [ThemeReveal] above it, as any page with the button does.
 class ThemeRevealExample extends StatefulWidget {
   /// Creates the page.
-  const ThemeRevealExample({super.key, required this.onChanged});
+  const ThemeRevealExample({super.key, this.onChanged});
 
-  /// Called with the mode to change the app to.
-  final ValueChanged<ThemeMode> onChanged;
+  /// Called with the mode to change to, for an app that keeps it itself.
+  final ValueChanged<ThemeMode>? onChanged;
 
   @override
   State<ThemeRevealExample> createState() => _ThemeRevealExampleState();

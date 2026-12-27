@@ -37,7 +37,6 @@ class _StitchedFrameExampleState extends State<StitchedFrameExample> {
   Timer? _upload;
   _Sending _state = _Sending.ready;
   double _progress = 0;
-  double _sewn = 0;
 
   @override
   void dispose() {
@@ -99,16 +98,17 @@ class _StitchedFrameExampleState extends State<StitchedFrameExample> {
                 StitchedFrame(
                   progress: _progress,
                   semanticLabel: words.sending,
-                  onProgress: (sewn) => setState(() => _sewn = sewn),
                   onStitched: () => setState(() => _state = _Sending.done),
                   style: const StitchedFrameStyle(
                     color: _denim,
                     threadColor: _orange,
                     radius: 34,
                     inset: 16,
+                    // Room for the bow.
+                    padding: EdgeInsets.fromLTRB(36, 36, 36, 56),
                   ),
-                  child: _Album(
-                    photo: (_sewn * _photos).round(),
+                  builder: (context, sewn) => _Album(
+                    photo: (sewn * _photos).round(),
                     photos: _photos,
                     note: switch (_state) {
                       _Sending.ready => words.ready,
@@ -164,50 +164,47 @@ class _Album extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(36, 36, 36, 56),
-      child: Column(
-        children: [
-          Transform.rotate(
-            angle: -0.035,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                color: _onDenim,
-                borderRadius: BorderRadius.all(Radius.circular(6)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x4D000000),
-                    offset: Offset(0, 8),
-                    blurRadius: 18,
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(10, 10, 10, 30),
-                child: AspectRatio(
-                  aspectRatio: 1.3,
-                  child: CustomPaint(painter: _SeaPainter()),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 26),
-          Text(
-            '$photo / $photos',
-            textDirection: TextDirection.ltr,
-            style: text.displaySmall?.copyWith(
+    return Column(
+      children: [
+        Transform.rotate(
+          angle: -0.035,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
               color: _onDenim,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x4D000000),
+                  offset: Offset(0, 8),
+                  blurRadius: 18,
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(10, 10, 10, 30),
+              child: AspectRatio(
+                aspectRatio: 1.3,
+                child: CustomPaint(painter: _SeaPainter()),
+              ),
             ),
           ),
-          Text(
-            note,
-            textAlign: TextAlign.center,
-            style: text.bodyLarge?.copyWith(color: _onDenim),
+        ),
+        const SizedBox(height: 26),
+        Text(
+          '$photo / $photos',
+          textDirection: TextDirection.ltr,
+          style: text.displaySmall?.copyWith(
+            color: _onDenim,
+            fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
-        ],
-      ),
+        ),
+        Text(
+          note,
+          textAlign: TextAlign.center,
+          style: text.bodyLarge?.copyWith(color: _onDenim),
+        ),
+      ],
     );
   }
 }

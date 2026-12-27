@@ -15,7 +15,6 @@ void main() => runApp(
 );
 
 const _glaze = Color(0xFF23406B);
-const _glazeBroken = Color(0xFF6B2438);
 const _onGlaze = Color(0xFFFFFFFF);
 const _gold = Color(0xFFD9A441);
 
@@ -35,28 +34,13 @@ class GoldenCrackExample extends StatefulWidget {
 }
 
 class _GoldenCrackExampleState extends State<GoldenCrackExample> {
-  final _password = TextEditingController();
-  GoldenCrackStatus _status = GoldenCrackStatus.whole;
-
-  @override
-  void dispose() {
-    _password.dispose();
-    super.dispose();
-  }
-
-  void _check() => setState(
-    () => _status = _password.text.trim() == '2468'
-        ? GoldenCrackStatus.mended
-        : GoldenCrackStatus.broken,
-  );
+  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final words = _Words.of(context);
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final broken = _status == GoldenCrackStatus.broken;
-    final mended = _status == GoldenCrackStatus.mended;
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF10131B) : const Color(0xFFF3EEE4),
       body: SafeArea(
@@ -67,10 +51,10 @@ class _GoldenCrackExampleState extends State<GoldenCrackExample> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
               children: [
-                _Bowl(mended: mended, dark: dark),
+                _Bowl(mended: _open, dark: dark),
                 const SizedBox(height: 28),
                 Text(
-                  mended ? words.welcome : words.title,
+                  _open ? words.welcome : words.title,
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -83,78 +67,21 @@ class _GoldenCrackExampleState extends State<GoldenCrackExample> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                GoldenCrack(
-                  status: _status,
-                  style: GoldenCrackStyle(
+                GoldenCrack.field(
+                  hint: words.password,
+                  check: (text) => text.trim() == '2468',
+                  wrongText: words.wrong,
+                  rightText: words.right,
+                  submitLabel: words.enter,
+                  onRight: () => setState(() => _open = true),
+                  keyboardType: TextInputType.number,
+                  textStyle: const TextStyle(letterSpacing: 6),
+                  style: const GoldenCrackStyle(
                     color: _glaze,
-                    brokenColor: _glazeBroken,
-                    edgeColor: _onGlaze.withValues(alpha: 0.16),
                     gap: 5,
                     seamWidth: 3.6,
                     radius: 26,
                   ),
-                  child: TextField(
-                    controller: _password,
-                    onSubmitted: (_) => _check(),
-                    keyboardType: TextInputType.number,
-                    cursorColor: _gold,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: _onGlaze,
-                      letterSpacing: 6,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: words.password,
-                      hintStyle: theme.textTheme.titleMedium?.copyWith(
-                        color: _onGlaze.withValues(alpha: 0.75),
-                        letterSpacing: 0,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 24,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: AnimatedSwitcher(
-                    duration: _time(context, 260),
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: AlignmentDirectional.centerStart,
-                      children: [...previous, ?current],
-                    ),
-                    child: Text(
-                      broken
-                          ? words.wrong
-                          : mended
-                          ? words.right
-                          : '',
-                      key: ValueKey(_status),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: broken
-                            ? theme.colorScheme.error
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: _check,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _gold,
-                    foregroundColor: const Color(0xFF2A1C02),
-                    padding: const EdgeInsets.all(20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(26),
-                    ),
-                    textStyle: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: Text(words.enter),
                 ),
               ],
             ),

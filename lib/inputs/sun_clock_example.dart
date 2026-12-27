@@ -27,7 +27,6 @@ class SunClockExample extends StatefulWidget {
 }
 
 class _SunClockExampleState extends State<SunClockExample> {
-  TimeOfDay _time = const TimeOfDay(hour: 9, minute: 30);
   int _table = 1;
 
   @override
@@ -43,8 +42,7 @@ class _SunClockExampleState extends State<SunClockExample> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: SunClock(
-              time: _time,
-              onChanged: (time) => setState(() => _time = time),
+              initialTime: const TimeOfDay(hour: 9, minute: 30),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
@@ -55,10 +53,7 @@ class _SunClockExampleState extends State<SunClockExample> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SunClockDial(
-                    semanticLabel: words.title,
-                    child: _Time(time: words.time(_time)),
-                  ),
+                  SunClockDial(semanticLabel: words.title),
                   const SizedBox(height: 16),
                   _Garden(
                     chosen: _table,
@@ -66,21 +61,7 @@ class _SunClockExampleState extends State<SunClockExample> {
                     onChosen: (table) => setState(() => _table = table),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () {},
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _leaf,
-                      foregroundColor: const Color(0xFFFFFFFF),
-                      padding: const EdgeInsets.all(20),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      textStyle: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    child: Text('${words.book} ${words.time(_time)}'),
-                  ),
+                  _BookButton(words: words),
                 ],
               ),
             ),
@@ -92,35 +73,25 @@ class _SunClockExampleState extends State<SunClockExample> {
 }
 
 /// The hour, low in the sky and always readable.
-class _Time extends StatelessWidget {
-  const _Time({required this.time});
+/// Books the table for the time the sun shows.
+class _BookButton extends StatelessWidget {
+  const _BookButton({required this.words});
 
-  final String time;
+  final _Words words;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.only(top: 56),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0x99101C33),
-          borderRadius: BorderRadius.circular(40),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              time,
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: const Color(0xFFFFFFFF),
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: () {},
+    style: FilledButton.styleFrom(
+      backgroundColor: _leaf,
+      foregroundColor: const Color(0xFFFFFFFF),
+      padding: const EdgeInsets.all(20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      textStyle: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     ),
+    child: Text('${words.book} ${words.time(SunClock.timeOf(context))}'),
   );
 }
 

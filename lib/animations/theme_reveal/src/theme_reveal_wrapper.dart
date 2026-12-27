@@ -9,35 +9,63 @@ import 'theme_reveal_style.dart';
 
 /// Changes the theme of everything inside it from one point outwards.
 ///
-/// Put it once around the whole app, and turn Flutter's own theme fade off so
-/// the two do not mix:
+/// Put it once above the app, and it keeps the mode itself:
 ///
 /// ```dart
-/// MaterialApp(
-///   theme: ThemeData.light(),
-///   darkTheme: ThemeData.dark(),
-///   themeMode: mode,
-///   themeAnimationDuration: Duration.zero,
-///   builder: (context, child) => ThemeReveal(child: child!),
-///   home: const HomePage(),
-/// )
+/// void main() => runApp(
+///   ThemeReveal.app(
+///     builder: (mode) => MaterialApp(
+///       theme: ThemeData.light(),
+///       darkTheme: ThemeData.dark(),
+///       themeMode: mode,
+///       // Flutter's own fade would mix with the reveal.
+///       themeAnimationDuration: Duration.zero,
+///       home: const HomePage(),
+///     ),
+///   ),
+/// );
 /// ```
 ///
-/// Then change the theme through `ThemeRevealButton`, or from your own code
-/// with [ThemeReveal.run].
+/// A `ThemeRevealButton()` anywhere in it does the rest, or [ThemeReveal.setMode]
+/// from your own code.
+///
+/// When you keep the mode yourself, put it inside the app instead, in the
+/// `builder` of `MaterialApp`, with `themeAnimationDuration: Duration.zero`, and
+/// change the mode through [ThemeReveal.run].
 ///
 /// It can also wrap a part of a page, when that part has its own `Theme`. The
 /// part must paint its own background.
 class ThemeReveal extends StatefulWidget {
-  /// Wraps [child], usually the whole app.
+  /// Wraps [child], when you keep the mode yourself.
   const ThemeReveal({
     super.key,
-    required this.child,
+    required Widget this.child,
     this.style = const ThemeRevealStyle(),
-  });
+  }) : builder = null,
+       initialMode = ThemeMode.system,
+       onChanged = null;
+
+  /// Wraps the app that [builder] makes, and keeps its mode.
+  const ThemeReveal.app({
+    super.key,
+    required Widget Function(ThemeMode mode) this.builder,
+    this.initialMode = ThemeMode.system,
+    this.onChanged,
+    this.style = const ThemeRevealStyle(),
+  }) : child = null;
 
   /// What changes theme.
-  final Widget child;
+  final Widget? child;
+
+  /// Builds the app in a mode: give it to `MaterialApp.themeMode`.
+  final Widget Function(ThemeMode mode)? builder;
+
+  /// The mode the app starts in; the phone's by default. Give the one you saved,
+  /// if you save it.
+  final ThemeMode initialMode;
+
+  /// Called with each new mode, for example to save it.
+  final ValueChanged<ThemeMode>? onChanged;
 
   /// The speed, shape and starting point of every change below, unless one asks for its own.
   final ThemeRevealStyle style;
@@ -59,8 +87,19 @@ class ThemeReveal extends StatefulWidget {
     BuildContext context,
     VoidCallback change, {
     ThemeRevealStyle? style,
-  }) async {
-    final reveal = context.findAncestorStateOfType<_ThemeRevealState>();
+  }) => _runIn(
+    context.findAncestorStateOfType<_ThemeRevealState>(),
+    context,
+    change,
+    style,
+  );
+
+  static Future<void> _runIn(
+    _ThemeRevealState? reveal,
+    BuildContext context,
+    VoidCallback change,
+    ThemeRevealStyle? style,
+  ) async {
     final box = context.findRenderObject();
     if (reveal == null ||
         box is! RenderBox ||
@@ -76,12 +115,46 @@ class ThemeReveal extends StatefulWidget {
     await reveal._run(box.localToGlobal(start), change, used);
   }
 
+  /// Changes the app to [mode] and spreads it from the widget that [context]
+  /// belongs to. It needs a [ThemeReveal.app] above. [onSet] is called as the
+  /// mode changes, before the reveal is seen.
+  static Future<void> setMode(
+    BuildContext context,
+    ThemeMode mode, {
+    ThemeRevealStyle? style,
+    VoidCallback? onSet,
+  }) async {
+    final keeper = _keeperOf(context);
+    assert(keeper != null, 'There is no ThemeReveal.app above this widget');
+    if (keeper == null) return;
+    // The whole app changes, also from inside a part with a reveal of its own.
+    await _runIn(keeper, context, () {
+      keeper._setMode(mode);
+      onSet?.call();
+    }, style);
+  }
+
+  /// The mode the app is in; null when no [ThemeReveal.app] is above. Whoever
+  /// asks in its `build` is built again when it changes.
+  static ThemeMode? modeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ModeScope>()?.mode;
+
+  /// The nearest one that keeps a mode; one around a part of a page does not.
+  static _ThemeRevealState? _keeperOf(BuildContext context) {
+    var state = context.findAncestorStateOfType<_ThemeRevealState>();
+    while (state != null && state.widget.builder == null) {
+      state = state.context.findAncestorStateOfType<_ThemeRevealState>();
+    }
+    return state;
+  }
+
   @override
   State<ThemeReveal> createState() => _ThemeRevealState();
 }
 
 class _ThemeRevealState extends State<ThemeReveal>
     with SingleTickerProviderStateMixin {
+  late ThemeMode _mode = widget.initialMode;
   late final GlobalKey _contentKey;
   late final AnimationController _controller;
 
@@ -101,6 +174,12 @@ class _ThemeRevealState extends State<ThemeReveal>
     _controller.dispose();
     _old?.picture.dispose();
     super.dispose();
+  }
+
+  void _setMode(ThemeMode mode) {
+    if (!mounted || mode == _mode) return;
+    setState(() => _mode = mode);
+    widget.onChanged?.call(mode);
   }
 
   void _dropOld() {
@@ -177,7 +256,13 @@ class _ThemeRevealState extends State<ThemeReveal>
       // direction: above MaterialApp there is none.
       alignment: Alignment.topLeft,
       children: [
-        RepaintBoundary(key: _contentKey, child: widget.child),
+        RepaintBoundary(
+          key: _contentKey,
+          child: switch (widget.builder) {
+            null => widget.child,
+            final builder => _ModeScope(mode: _mode, child: builder(_mode)),
+          },
+        ),
         if (old != null)
           Positioned.fill(
             child: IgnorePointer(
@@ -189,6 +274,16 @@ class _ThemeRevealState extends State<ThemeReveal>
       ],
     );
   }
+}
+
+/// Tells the pages below which mode the app is in.
+class _ModeScope extends InheritedWidget {
+  const _ModeScope({required this.mode, required super.child});
+
+  final ThemeMode mode;
+
+  @override
+  bool updateShouldNotify(_ModeScope old) => mode != old.mode;
 }
 
 /// A picture of the old theme and how to uncover what is under it.

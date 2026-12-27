@@ -87,7 +87,7 @@ void main() {
 
   _record('golden_crack', const GoldenCrackExample(), (film) async {
     final field = find.byType(TextField);
-    final door = find.byType(FilledButton);
+    final door = find.byIcon(Icons.arrow_forward_rounded);
     await film.wait(500);
     await film.type(field, '1234');
     await film.wait(200);

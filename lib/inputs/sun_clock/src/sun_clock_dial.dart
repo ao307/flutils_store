@@ -21,6 +21,7 @@ class SunClockDial extends StatefulWidget {
     this.sunColor = const Color(0xFFFFD65C),
     this.moonColor = const Color(0xFFF1F3FF),
     this.semanticLabel,
+    this.showTime = true,
     this.child,
   }) : assert(aspectRatio > 0, 'aspectRatio must be more than 0'),
        assert(radius >= 0, 'radius cannot be negative'),
@@ -45,8 +46,11 @@ class SunClockDial extends StatefulWidget {
   /// said with it.
   final String? semanticLabel;
 
-  /// Something over the sky, such as the time in large letters. It does not get
-  /// in the way of the finger.
+  /// Whether the time is written over the sky, as the app's language writes it.
+  final bool showTime;
+
+  /// Anything of yours over the sky, in place of the time. It does not get in
+  /// the way of the finger.
   final Widget? child;
 
   @override
@@ -113,7 +117,11 @@ class _SunClockDialState extends State<SunClockDial> {
                   focusRadius: _focused ? widget.radius : null,
                 ),
                 child: ExcludeSemantics(
-                  child: IgnorePointer(child: widget.child),
+                  child: IgnorePointer(
+                    child:
+                        widget.child ??
+                        (widget.showTime ? const _Time() : null),
+                  ),
                 ),
               ),
             ),
@@ -122,6 +130,35 @@ class _SunClockDialState extends State<SunClockDial> {
       ),
     );
   }
+}
+
+/// The time, on a dark pill that is read on every sky.
+class _Time extends StatelessWidget {
+  const _Time();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: const Alignment(0, 0.42),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0x99101C33),
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            SunClock.timeOf(context).format(context),
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+              color: const Color(0xFFFFFFFF),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _StepIntent extends Intent {

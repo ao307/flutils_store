@@ -233,4 +233,63 @@ void main() {
     expect(page.currentState!.time, const TimeOfDay(hour: 9, minute: 5));
     handle.dispose();
   });
+
+  group('keeping the time itself', () {
+    Future<void> clock(WidgetTester tester, SunClock clock) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: Center(child: clock)),
+          ),
+        );
+
+    testWidgets('it starts, moves, tells, and shows the time', (tester) async {
+      final told = <TimeOfDay>[];
+      await clock(
+        tester,
+        SunClock(
+          initialTime: const TimeOfDay(hour: 9, minute: 30),
+          onChanged: told.add,
+          child: const SunClockDial(),
+        ),
+      );
+      expect(find.text('9:30 AM'), findsOneWidget);
+      await tester.drag(find.byType(SunClockDial), const Offset(120, 40));
+      await tester.pumpAndSettle();
+      expect(find.text('9:30 AM'), findsNothing);
+      final dial = tester.element(find.byType(SunClockDial));
+      expect(SunClock.timeOf(dial), told.last);
+      expect(find.text(told.last.format(dial)), findsOneWidget);
+    });
+
+    testWidgets('with nothing given it starts now and can be dragged', (
+      tester,
+    ) async {
+      await clock(tester, const SunClock(child: SunClockDial()));
+      final dial = tester.element(find.byType(SunClockDial));
+      final before = SunClock.timeOf(dial);
+      expect(before.minute % 5, 0);
+      await tester.drag(find.byType(SunClockDial), const Offset(120, 40));
+      await tester.pumpAndSettle();
+      expect(SunClock.timeOf(dial), isNot(before));
+    });
+
+    testWidgets('the time can be left out, or replaced', (tester) async {
+      const nine = TimeOfDay(hour: 9, minute: 2);
+      await clock(tester, const SunClock(time: nine, child: SunClockDial()));
+      expect(find.text('9:02 AM'), findsOneWidget);
+      await clock(
+        tester,
+        const SunClock(time: nine, child: SunClockDial(showTime: false)),
+      );
+      expect(find.byType(Text), findsNothing);
+      await clock(
+        tester,
+        const SunClock(
+          time: nine,
+          child: SunClockDial(child: Text('mine')),
+        ),
+      );
+      expect(find.byType(Text), findsOneWidget);
+    });
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutils_store/animations/theme_reveal/theme_reveal.dart';
@@ -312,4 +314,96 @@ void main() {
     expect(style.copyWith(shape: ThemeRevealStyle.star), isNot(style));
     expect(style.copyWith(curve: Curves.linear).curve, Curves.linear);
   });
+
+  group('ThemeReveal.app', () {
+    Widget app(Widget home, {ValueChanged<ThemeMode>? onChanged}) =>
+        ThemeReveal.app(
+          initialMode: ThemeMode.light,
+          onChanged: onChanged,
+          builder: (mode) => MaterialApp(
+            themeMode: mode,
+            theme: ThemeData.light(),
+            darkTheme: ThemeData.dark(),
+            home: Scaffold(body: Center(child: home)),
+          ),
+        );
+    Brightness look(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(Center).first)).brightness;
+
+    testWidgets('a button with nothing given changes the app', (tester) async {
+      final told = <ThemeMode>[];
+      await tester.pumpWidget(
+        app(const ThemeRevealButton(), onChanged: told.add),
+      );
+      await tester.tap(find.byType(ThemeRevealButton));
+      await tester.pumpAndSettle();
+      expect(look(tester), Brightness.dark);
+      await tester.tap(find.byType(ThemeRevealButton));
+      await tester.pumpAndSettle();
+      expect(look(tester), Brightness.light);
+      expect(told, [ThemeMode.dark, ThemeMode.light]);
+    });
+
+    testWidgets('your own code can set and read the mode', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => ThemeReveal.setMode(context, ThemeMode.dark),
+              child: const Text('dark'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('dark'));
+      await tester.pumpAndSettle();
+      expect(look(tester), Brightness.dark);
+      expect(
+        ThemeReveal.modeOf(tester.element(find.text('dark'))),
+        ThemeMode.dark,
+      );
+    });
+
+    testWidgets('a part with its own reveal does not change the app', (
+      tester,
+    ) async {
+      final told = <ThemeMode>[];
+      await tester.pumpWidget(
+        app(ThemeReveal(child: ThemeRevealButton(onChanged: told.add))),
+      );
+      await tester.tap(find.byType(ThemeRevealButton));
+      await tester.pumpAndSettle();
+      expect(told, [ThemeMode.dark]);
+      expect(look(tester), Brightness.light);
+    });
+
+    testWidgets('whoever reads the mode is told of a new one', (tester) async {
+      await tester.pumpWidget(app(const _ShowsMode()));
+      expect(find.text('light'), findsOneWidget);
+      // On a light phone the look is the same, and only the mode changes.
+      final page = tester.element(find.byType(_ShowsMode));
+      unawaited(ThemeReveal.setMode(page, ThemeMode.system));
+      await tester.pumpAndSettle();
+      expect(find.text('system'), findsOneWidget);
+    });
+
+    testWidgets('the button is off with no app and no onChanged', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: ThemeRevealButton())),
+      );
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNull,
+      );
+    });
+  });
+}
+
+class _ShowsMode extends StatelessWidget {
+  const _ShowsMode();
+
+  @override
+  Widget build(BuildContext context) => Text(ThemeReveal.modeOf(context)!.name);
 }

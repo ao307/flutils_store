@@ -1,5 +1,17 @@
 import 'package:flutter/widgets.dart';
 
+/// What a `GoldenCrack` shows.
+enum GoldenCrackStatus {
+  /// Untouched.
+  whole,
+
+  /// In pieces: something is wrong.
+  broken,
+
+  /// Put together again, with gold where the cracks were.
+  mended,
+}
+
 /// How a `GoldenCrack` looks and moves.
 ///
 /// Every colour left out follows the app's theme, in light and dark.
@@ -39,7 +51,8 @@ class GoldenCrackStyle {
   final Color? color;
 
   /// What the surface leans to while it is broken. The theme's `errorContainer`
-  /// by default; give it [color] for no change.
+  /// by default, or a redder [color] when that is given; give it [color] itself
+  /// for no change.
   final Color? brokenColor;
 
   /// The thin line around each piece. A light tint of the theme's `onSurface`

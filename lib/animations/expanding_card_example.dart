@@ -101,14 +101,12 @@ class _PlaceCard extends StatelessWidget {
         ),
       ],
     ),
-    pageBuilder: (context, close) =>
-        _PlacePage(words: words, place: place, onClose: close),
+    details: _Details(words: words, place: place),
     child: _Cover(place: place),
   );
 }
 
-/// What the card shows, and what its page starts with: the same widget at the
-/// same proportions, which is what makes the two read as one.
+/// What the card shows.
 class _Cover extends StatelessWidget {
   const _Cover({required this.place});
 
@@ -149,72 +147,28 @@ class _Cover extends StatelessWidget {
   }
 }
 
-class _PlacePage extends StatelessWidget {
-  const _PlacePage({
-    required this.words,
-    required this.place,
-    required this.onClose,
-  });
+/// What is under the cover once the card is open.
+class _Details extends StatelessWidget {
+  const _Details({required this.words, required this.place});
 
   final _Words words;
   final _Place place;
-  final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final wide = MediaQuery.sizeOf(context).width;
-    // On a wide screen the text keeps to the middle.
-    final side = math.max(24.0, (wide - 520) / 2);
-    return Scaffold(
-      body: Stack(
-        children: [
-          ListView(
-            padding: EdgeInsets.only(
-              bottom: 32 + MediaQuery.paddingOf(context).bottom,
-            ),
-            children: [
-              _Cover(place: place),
-              Padding(
-                padding: EdgeInsets.fromLTRB(side, 24, side, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _Facts(words: words, place: place),
-                    const SizedBox(height: 24),
-                    Text(
-                      place.story,
-                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
-                    ),
-                    const SizedBox(height: 24),
-                    for (final (i, stop) in place.stops.indexed)
-                      _Stop(
-                        number: i + 1,
-                        title: stop,
-                        color: place.scene.land,
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          PositionedDirectional(
-            top: MediaQuery.paddingOf(context).top + 12,
-            end: 16,
-            child: IconButton(
-              tooltip: words.close,
-              onPressed: onClose,
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0x73000000),
-                foregroundColor: _onPicture,
-              ),
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _Facts(words: words, place: place),
+      const SizedBox(height: 24),
+      Text(
+        place.story,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.7),
       ),
-    );
-  }
+      const SizedBox(height: 24),
+      for (final (i, stop) in place.stops.indexed)
+        _Stop(number: i + 1, title: stop, color: place.scene.land),
+    ],
+  );
 }
 
 class _Facts extends StatelessWidget {
@@ -450,7 +404,6 @@ class _Words {
     required this.days,
     required this.weather,
     required this.price,
-    required this.close,
     required this.places,
   });
 
@@ -462,7 +415,6 @@ class _Words {
   final String days;
   final String weather;
   final String price;
-  final String close;
   final List<_Place> places;
 
   static const _english = _Words(
@@ -471,7 +423,6 @@ class _Words {
     days: 'days',
     weather: 'weather',
     price: 'from',
-    close: 'Close',
     places: [
       _Place(
         scene: _siwa,
@@ -530,7 +481,6 @@ class _Words {
     days: 'أيام',
     weather: 'الطقس',
     price: 'تبدأ من',
-    close: 'إغلاق',
     places: [
       _Place(
         scene: _siwa,

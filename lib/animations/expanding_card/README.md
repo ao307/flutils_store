@@ -25,60 +25,39 @@ import 'package:flutter/material.dart';
 
 import 'expanding_card/expanding_card.dart';
 
-void main() => runApp(const MyApp());
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: ExpandingCard(
-              pageBuilder: (context, close) => Scaffold(
-                body: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    const Cover(),
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('The whole story. Pull down to close.'),
-                    ),
-                    TextButton(onPressed: close, child: const Text('Close')),
-                  ],
+void main() => runApp(
+  const MaterialApp(
+    home: Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: ExpandingCard(
+            details: Text('The whole story. Pull down to close.'),
+            child: SizedBox.square(
+              dimension: 300,
+              child: ColoredBox(
+                color: Colors.indigo,
+                child: Center(
+                  child: Text('The sea', style: TextStyle(color: Colors.white)),
                 ),
               ),
-              child: const Cover(),
             ),
           ),
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
+```
 
-class Cover extends StatelessWidget {
-  const Cover({super.key});
+The page is ready: the card at the top, the details under it, and a button to
+close. For a page of your own, give `pageBuilder` in place of `details`:
 
-  @override
-  Widget build(BuildContext context) {
-    return const AspectRatio(
-      aspectRatio: 1.2,
-      child: ColoredBox(
-        color: Colors.indigo,
-        child: Center(
-          child: Text(
-            'The sea',
-            style: TextStyle(color: Colors.white, fontSize: 32),
-          ),
-        ),
-      ),
-    );
-  }
-}
+```dart
+ExpandingCard(
+  pageBuilder: (context, close) => StoryPage(onClose: close),
+  child: const Cover(),
+)
 ```
 
 **Start the page with what the card shows**, at the same proportions, as `Cover`
@@ -104,7 +83,8 @@ done.
 | Name | Default | What it does |
 |---|---|---|
 | `child` | required | The card |
-| `pageBuilder` | required | The page; its second value closes it |
+| `details` | required | What is under the card once it is open |
+| `pageBuilder` | none | A page of your own, in place of `details`; its second value closes it |
 | `controller` | none | Opens and closes it from outside |
 | `style` | `ExpandingCardStyle()` | The look and the feel, below |
 | `enabled` | `true` | Whether a tap opens it |
@@ -125,6 +105,8 @@ done.
 | `closeDuration`, `closeCurve` | 440 ms, `easeInOutCubic` | Closing |
 | `pullToClose` | `true` | Whether pulling the page down closes it |
 | `pullDistance`, `pullVelocity` | `110`, `800` | How far, or how fast, to pull |
+| `detailsPadding`, `detailsWidth` | `24`, `520` | The space around the details, and the widest they get |
+| `closeButton` | `true` | The button that closes the ready page |
 | `pulledScale` | `0.82` | How small the page gets while it is pulled |
 
 ## Good to know

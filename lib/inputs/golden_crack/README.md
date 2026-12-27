@@ -25,43 +25,36 @@ import 'package:flutter/material.dart';
 
 import 'golden_crack/golden_crack.dart';
 
-void main() => runApp(const MaterialApp(home: MyPage()));
-
-class MyPage extends StatefulWidget {
-  const MyPage({super.key});
-
-  @override
-  State<MyPage> createState() => _MyPageState();
-}
-
-class _MyPageState extends State<MyPage> {
-  GoldenCrackStatus _status = GoldenCrackStatus.whole;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+void main() => runApp(
+  MaterialApp(
+    home: Scaffold(
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: GoldenCrack(
-            status: _status,
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Type 2468',
-                contentPadding: EdgeInsets.all(20),
-              ),
-              onSubmitted: (text) => setState(
-                () => _status = text == '2468'
-                    ? GoldenCrackStatus.mended
-                    : GoldenCrackStatus.broken,
-              ),
-            ),
+          child: GoldenCrack.field(
+            hint: 'Type 2468',
+            check: (text) => text == '2468',
           ),
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
+```
+
+`check` can also ask a server: `check: (text) => api.isRight(text)`. The button
+in the field waits with it.
+
+Around anything else, give it a `child` and tell it what to show:
+
+```dart
+GoldenCrack(
+  status: failed ? GoldenCrackStatus.broken : GoldenCrackStatus.whole,
+  child: const Padding(
+    padding: EdgeInsets.all(20),
+    child: Text('Table for two'),
+  ),
+)
 ```
 
 It is only the surface: put any field, card or button on it, without a
@@ -75,10 +68,16 @@ broken.
 
 | Name | Default | What it does |
 |---|---|---|
-| `child` | required | What sits on the surface |
+| `check` | required in `.field` | Whether the text is right; it can take its time |
+| `hint` | none | What the empty field asks for |
+| `wrongText`, `rightText` | none | What is said under the field |
+| `onRight` | none | The text was right |
+| `controller`, `keyboardType`, `obscureText`, `textStyle` | as in a `TextField` | The text |
+| `submitLabel` | "Continue", in the app's language | What a screen reader calls the button |
+| `child` | required without `.field` | What sits on the surface |
 | `status` | `whole` | `whole`, `broken` or `mended`; a change is animated |
 | `style` | `GoldenCrackStyle()` | The look and the speed, below |
-| `hit` | `AlignmentDirectional(0.5, -0.15)` | Where it is hit; the cracks start there |
+| `hit` | `AlignmentDirectional(0.5, -0.15)`; `0.2` across in `.field` | Where it is hit; the cracks start there |
 | `seed` | `4` | Another number, other cracks |
 | `haptics` | `true` | The phone knocks as it breaks |
 | `onSettled` | none | The move to a new status has ended |
@@ -88,7 +87,7 @@ broken.
 | Name | Default | What it does |
 |---|---|---|
 | `color` | your theme's `surfaceContainerHigh` | The surface |
-| `brokenColor` | your theme's `errorContainer` | The surface while broken |
+| `brokenColor` | your theme's `errorContainer`, or a redder `color` | The surface while broken |
 | `edgeColor` | a light tint | The line around the pieces |
 | `gold` | five golds | The colours that run through the gold, two or more |
 | `goldEdge` | brown | The line that lifts the gold off a light surface |
@@ -103,8 +102,8 @@ broken.
 
 ## Good to know
 
-- Colour and cracks are not enough for everyone: write what is wrong in words
-  too, under the field.
+- Colour and cracks are not enough for everyone: say what is wrong in words
+  too, with `wrongText`.
 - Give each field of a form its own `seed`, or they all break the same way.
 - The pieces move up to `gap` outside the box: leave that much room around it.
 - With "reduce motion" on in the system, it changes at once.

@@ -220,4 +220,20 @@ void main() {
     expect(style.copyWith(reach: 2).reach, 2);
     expect(() => DominoListStyle(angle: 2), throwsAssertionError);
   });
+
+  testWidgets('plain texts need no idOf', (tester) async {
+    Future<void> show(List<String> items) => tester.pumpWidget(
+      MaterialApp(
+        home: DominoList<String>(
+          items: items,
+          itemBuilder: (_, item, _) => SizedBox(height: 60, child: Text(item)),
+        ),
+      ),
+    );
+    await show(['a', 'b', 'c']);
+    await show(['a', 'c']);
+    await tester.pumpAndSettle();
+    expect(find.text('b'), findsNothing);
+    expect(find.text('c'), findsOneWidget);
+  });
 }

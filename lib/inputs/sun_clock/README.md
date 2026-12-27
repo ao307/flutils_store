@@ -25,40 +25,24 @@ import 'package:flutter/material.dart';
 
 import 'sun_clock/sun_clock.dart';
 
-void main() => runApp(const MaterialApp(home: MyPage()));
-
-class MyPage extends StatefulWidget {
-  const MyPage({super.key});
-
-  @override
-  State<MyPage> createState() => _MyPageState();
-}
-
-class _MyPageState extends State<MyPage> {
-  TimeOfDay _time = const TimeOfDay(hour: 9, minute: 30);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+void main() => runApp(
+  MaterialApp(
+    home: Scaffold(
       body: SafeArea(
         child: SunClock(
-          time: _time,
-          onChanged: (time) => setState(() => _time = time),
+          onChanged: (time) => debugPrint('$time'),
           child: ListView(
             padding: const EdgeInsets.all(24),
-            children: [
-              const SunClockDial(),
-              const SizedBox(height: 48),
+            children: const [
+              SunClockDial(),
+              SizedBox(height: 48),
               SunClockShadow(
                 child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  color: Colors.amber,
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
                   child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      _time.format(context),
-                      style: const TextStyle(color: Colors.black),
-                    ),
+                    padding: EdgeInsets.all(32),
+                    child: Text('Your table'),
                   ),
                 ),
               ),
@@ -66,10 +50,13 @@ class _MyPageState extends State<MyPage> {
           ),
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
 ```
+
+It keeps the time itself. Anywhere inside, `SunClock.timeOf(context)` is the time
+now.
 
 There are three parts: `SunClock` around the page keeps the time,
 `SunClockDial` is the sky, and `SunClockShadow` goes around each thing that
@@ -91,9 +78,10 @@ light.wash;     // a colour to lay thinly over a page
 
 | Name | Default | What it does |
 |---|---|---|
-| `time` | required | The time it shows; change it and the sun travels there |
-| `onChanged` | required | Each new time as the sun is dragged; null turns it off |
 | `child` | required | The page that stands in this light |
+| `initialTime` | now | The time it starts at |
+| `onChanged` | none | Each new time as the sun is dragged |
+| `time` | kept by the clock | The time, when you keep it yourself; change it and the sun travels there. Without `onChanged` it cannot be dragged |
 | `minuteStep` | `5` | The times that can be picked, in minutes |
 | `moveDuration`, `moveCurve` | 700 ms, `easeInOutCubic` | The way to a `time` you give |
 
@@ -106,7 +94,8 @@ light.wash;     // a colour to lay thinly over a page
 | `bodySize` | `54` | The width of the sun and the moon |
 | `sunColor`, `moonColor` | yellow, white | Their colours |
 | `semanticLabel` | none | What a screen reader calls it |
-| `child` | none | Something over the sky, such as the time |
+| `showTime` | `true` | The time written over the sky |
+| `child` | none | Anything of yours over the sky, in place of the time |
 
 ### SunClockShadow
 

@@ -361,4 +361,107 @@ void main() {
     expect(() => ExpandingCardStyle(pullDistance: 0), throwsAssertionError);
     expect(const ExpandingCardStyle().copyWith(radius: 3).radius, 3);
   });
+
+  group('the ready page', () {
+    const card = ExpandingCard(
+      details: Text('the story'),
+      child: SizedBox(width: 200, height: 100, child: Text('cover')),
+    );
+
+    testWidgets('has the card, the details and a way back', (tester) async {
+      await _pump(tester, const Center(child: card));
+      await tester.tap(find.text('cover'));
+      await tester.pumpAndSettle();
+      expect(find.text('the story').hitTestable(), findsOneWidget);
+      final cover = tester.getRect(find.byType(AspectRatio));
+      expect(cover.width / cover.height, closeTo(2, 0.01));
+      expect(cover.width, tester.view.physicalSize.width / 3);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('the story'), findsNothing);
+    });
+
+    testWidgets('keeps the look and the direction around the card', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Theme(
+          data: ThemeData(colorSchemeSeed: Colors.red),
+          child: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Center(child: card),
+          ),
+        ),
+      );
+      final around = Theme.of(tester.element(find.text('cover'))).colorScheme;
+      await tester.tap(find.text('cover'));
+      await tester.pumpAndSettle();
+      final story = tester.element(find.text('the story'));
+      expect(Directionality.of(story), TextDirection.rtl);
+      expect(Theme.of(story).colorScheme.primary, around.primary);
+    });
+
+    testWidgets('follows what the page around it changes', (tester) async {
+      var count = 0;
+      await _pump(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Center(
+            child: ExpandingCard(
+              details: TextButton(
+                onPressed: () => setState(() => count++),
+                child: Text('liked $count'),
+              ),
+              child: const SizedBox(
+                width: 200,
+                height: 100,
+                child: Text('cover'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('cover'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('liked 0'));
+      await tester.pumpAndSettle();
+      expect(find.text('liked 1'), findsOneWidget);
+    });
+
+    testWidgets('a field in it stays over the keyboard', (tester) async {
+      await _pump(
+        tester,
+        const Center(
+          child: ExpandingCard(
+            details: Column(children: [SizedBox(height: 900), TextField()]),
+            child: SizedBox(width: 200, height: 100, child: Text('cover')),
+          ),
+        ),
+      );
+      await tester.tap(find.text('cover'));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(TextField)).bottom,
+        lessThanOrEqualTo(400),
+      );
+    });
+
+    test('takes details or a page, not both and not none', () {
+      expect(() => ExpandingCard(child: card), throwsAssertionError);
+      expect(
+        () => ExpandingCard(
+          details: card,
+          pageBuilder: (_, _) => card,
+          child: card,
+        ),
+        throwsAssertionError,
+      );
+    });
+  });
 }

@@ -8,8 +8,7 @@ import 'sun_light.dart';
 ///
 /// ```dart
 /// SunClock(
-///   time: time,
-///   onChanged: (picked) => setState(() => time = picked),
+///   onChanged: (time) => booking = time,
 ///   child: Column(
 ///     children: [
 ///       const SunClockDial(),
@@ -18,13 +17,16 @@ import 'sun_light.dart';
 ///   ),
 /// )
 /// ```
+///
+/// It keeps the time itself; read it anywhere inside with [SunClock.timeOf].
 class SunClock extends StatefulWidget {
   /// Creates the clock.
   const SunClock({
     super.key,
-    required this.time,
-    required this.onChanged,
     required this.child,
+    this.initialTime,
+    this.time,
+    this.onChanged,
     this.minuteStep = 5,
     this.moveDuration = const Duration(milliseconds: 700),
     this.moveCurve = Curves.easeInOutCubic,
@@ -33,12 +35,16 @@ class SunClock extends StatefulWidget {
          'minuteStep must divide an hour: 1, 5, 10, 15, 30...',
        );
 
-  /// The time it shows. When you change it from outside, the sun travels there
-  /// the short way round.
-  final TimeOfDay time;
+  /// The time it starts at; now, by default.
+  final TimeOfDay? initialTime;
 
-  /// Called with each new time as the sun is dragged. Give it back as [time].
-  /// Null leaves the sun where it is.
+  /// The time it shows, when you keep it yourself. Change it, and the sun
+  /// travels there the short way round.
+  final TimeOfDay? time;
+
+  /// Called with each new time as the sun is dragged. If you gave a [time],
+  /// give this one back as the new one; without a callback, that sun cannot be
+  /// dragged.
   final ValueChanged<TimeOfDay>? onChanged;
 
   /// The page, or the part of it, that stands in this light.
@@ -62,6 +68,12 @@ class SunClock extends StatefulWidget {
     return scope!.light;
   }
 
+  /// The time now; whoever asks is built again when it changes.
+  static TimeOfDay timeOf(BuildContext context) {
+    lightOf(context);
+    return handleOf(context).time;
+  }
+
   /// The clock itself, for the dial.
   static SunClockHandle handleOf(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<_LightScope>();
@@ -75,6 +87,9 @@ class SunClock extends StatefulWidget {
 
 /// What the dial does to its clock.
 abstract interface class SunClockHandle {
+  /// The time it shows, or is on its way to.
+  TimeOfDay get time;
+
   /// Whether the time can be changed.
   bool get enabled;
 
@@ -102,13 +117,24 @@ class _SunClockState extends State<SunClock>
   /// What was told last, so that its return is not taken for a new time.
   late TimeOfDay _told;
 
+  static TimeOfDay _timeAt(double minutes) =>
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes.round() % 60);
+
   static double _minutesOf(TimeOfDay time) => time.hour * 60.0 + time.minute;
 
   @override
   void initState() {
     super.initState();
-    _told = widget.time;
-    _minutes = _minutesOf(widget.time);
+    final start = widget.time ?? widget.initialTime;
+    _minutes = _minutesOf(start ?? TimeOfDay.now());
+    // An exact time of yours is shown as it is; now is one that can be picked.
+    if (start == null) {
+      _minutes =
+          (_minutes / widget.minuteStep).round() *
+          widget.minuteStep %
+          SunLight.day;
+    }
+    _told = _timeAt(_minutes);
     _move = AnimationController(vsync: this)
       ..addListener(() {
         setState(() => _minutes = (_from + _by * _move.value) % SunLight.day);
@@ -118,9 +144,10 @@ class _SunClockState extends State<SunClock>
   @override
   void didUpdateWidget(SunClock old) {
     super.didUpdateWidget(old);
-    if (widget.time == _told) return;
-    _told = widget.time;
-    _goTo(_minutesOf(widget.time), widget.moveDuration, widget.moveCurve);
+    final time = widget.time;
+    if (time == null || time == _told) return;
+    _told = time;
+    _goTo(_minutesOf(time), widget.moveDuration, widget.moveCurve);
   }
 
   @override
@@ -147,7 +174,10 @@ class _SunClockState extends State<SunClock>
   }
 
   @override
-  bool get enabled => widget.onChanged != null;
+  TimeOfDay get time => _told;
+
+  @override
+  bool get enabled => widget.time == null || widget.onChanged != null;
 
   @override
   void turn(double minutes) {
@@ -189,7 +219,7 @@ class _SunClockState extends State<SunClock>
   void _tell(TimeOfDay time) {
     if (time == _told) return;
     _told = time;
-    widget.onChanged!(time);
+    widget.onChanged?.call(time);
   }
 
   @override

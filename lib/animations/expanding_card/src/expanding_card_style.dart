@@ -18,11 +18,15 @@ class ExpandingCardStyle {
     this.pullDistance = 110,
     this.pullVelocity = 800,
     this.pulledScale = 0.82,
+    this.detailsPadding = const EdgeInsets.all(24),
+    this.detailsWidth = 520,
+    this.closeButton = true,
   }) : assert(radius >= 0, 'radius cannot be negative'),
        assert(
          pressedScale > 0 && pressedScale <= 1,
          'pressedScale must be more than 0, up to 1',
        ),
+       assert(detailsWidth > 0, 'detailsWidth must be more than 0'),
        assert(pullDistance > 0, 'pullDistance must be more than 0'),
        assert(
          pulledScale > 0 && pulledScale <= 1,
@@ -69,6 +73,16 @@ class ExpandingCardStyle {
   /// How small the page gets when it is pulled [pullDistance] and beyond.
   final double pulledScale;
 
+  /// The space around the details.
+  final EdgeInsets detailsPadding;
+
+  /// The widest the details get, in the middle of a wide screen.
+  final double detailsWidth;
+
+  /// Whether the page over the details has a button to close it. A custom page
+  /// has its own.
+  final bool closeButton;
+
   /// The same style with some values changed.
   ExpandingCardStyle copyWith({
     double? radius,
@@ -84,6 +98,9 @@ class ExpandingCardStyle {
     double? pullDistance,
     double? pullVelocity,
     double? pulledScale,
+    EdgeInsets? detailsPadding,
+    double? detailsWidth,
+    bool? closeButton,
   }) => ExpandingCardStyle(
     radius: radius ?? this.radius,
     color: color ?? this.color,
@@ -98,5 +115,8 @@ class ExpandingCardStyle {
     pullDistance: pullDistance ?? this.pullDistance,
     pullVelocity: pullVelocity ?? this.pullVelocity,
     pulledScale: pulledScale ?? this.pulledScale,
+    detailsPadding: detailsPadding ?? this.detailsPadding,
+    detailsWidth: detailsWidth ?? this.detailsWidth,
+    closeButton: closeButton ?? this.closeButton,
   );
 }

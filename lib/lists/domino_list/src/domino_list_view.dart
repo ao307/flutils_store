@@ -9,7 +9,6 @@ import 'sliver_domino_list.dart';
 /// ```dart
 /// DominoList<Task>(
 ///   items: tasks,
-///   idOf: (task) => task.id,
 ///   itemBuilder: (context, task, index) => TaskCard(
 ///     task,
 ///     onDone: () => setState(
@@ -25,7 +24,7 @@ class DominoList<T> extends StatelessWidget {
   const DominoList({
     super.key,
     required this.items,
-    required this.idOf,
+    this.idOf,
     required this.itemBuilder,
     this.style = const DominoListStyle(),
     this.padding = EdgeInsets.zero,
@@ -39,8 +38,9 @@ class DominoList<T> extends StatelessWidget {
   final List<T> items;
 
   /// What tells an item from the others, such as its id in your database. Two
-  /// items cannot have the same.
-  final Object Function(T item) idOf;
+  /// items cannot have the same. The item itself by default, which is enough for
+  /// texts and numbers, and for objects that are kept or can be compared.
+  final Object Function(T item)? idOf;
 
   /// Builds the tile of an item. The index is its place in [items]; an item
   /// that is falling out keeps the last it had.

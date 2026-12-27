@@ -18,18 +18,19 @@ import 'stitched_frame_style.dart';
 /// StitchedFrame(
 ///   progress: sent / total,
 ///   onStitched: () => showMessage('Sent'),
-///   child: const Padding(
-///     padding: EdgeInsets.all(36),
-///     child: Text('Sending your photos'),
-///   ),
+///   child: const Text('Sending your photos'),
 /// )
 /// ```
+///
+/// To show a number that agrees with the seam, give [builder] in place of
+/// [child].
 class StitchedFrame extends StatefulWidget {
-  /// Creates the frame.
+  /// Creates the frame, around [child] or what [builder] makes.
   const StitchedFrame({
     super.key,
     required this.progress,
-    required this.child,
+    this.child,
+    this.builder,
     this.style = const StitchedFrameStyle(),
     this.semanticLabel,
     this.onProgress,
@@ -38,15 +39,23 @@ class StitchedFrame extends StatefulWidget {
   }) : assert(
          progress >= 0 && progress <= 1,
          'progress is a share of the way round: 0 to 1',
+       ),
+       assert(
+         (child == null) != (builder == null),
+         'Give a StitchedFrame either a child or a builder',
        );
 
   /// How much is done, 0 to 1. The needle goes there at the speed of the style;
   /// go back to 0 to pull the thread out.
   final double progress;
 
-  /// What is on the cloth. Give it a padding larger than the style's `inset`,
-  /// so that nothing lies under the seam.
-  final Widget child;
+  /// What is on the cloth. A plain `Text` or `Icon` is white or black, whichever
+  /// reads on the cloth; one with a colour or a theme's style keeps its own.
+  final Widget? child;
+
+  /// Builds what is on the cloth as the needle moves, given how much is really
+  /// sewn, 0 to 1.
+  final Widget Function(BuildContext context, double sewn)? builder;
 
   /// The cloth, the thread and the speed.
   final StitchedFrameStyle style;
@@ -56,8 +65,8 @@ class StitchedFrame extends StatefulWidget {
   final String? semanticLabel;
 
   /// Called as the needle moves, with how much is really sewn, 0 to 1. It is
-  /// behind [progress] while the needle catches up: show this number and it
-  /// agrees with the seam.
+  /// behind [progress] while the needle catches up. To show it on the cloth,
+  /// [builder] is enough.
   final ValueChanged<double>? onProgress;
 
   /// Called when the seam is closed and the bow, if there is one, is tied.
@@ -182,6 +191,7 @@ class _StitchedFrameState extends State<StitchedFrame>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final style = widget.style;
+    final builder = widget.builder;
     final cloth = style.color ?? colors.surfaceContainerHigh;
     final ink = ThemeData.estimateBrightnessForColor(cloth) == Brightness.dark
         ? const Color(0xFFFFFFFF)
@@ -203,7 +213,23 @@ class _StitchedFrameState extends State<StitchedFrame>
             rtl: Directionality.of(context) == TextDirection.rtl,
             seamFor: _seamFor,
           ),
-          child: RepaintBoundary(child: widget.child),
+          child: RepaintBoundary(
+            child: Padding(
+              padding: style.padding ?? EdgeInsets.all(style.inset + 22),
+              child: IconTheme.merge(
+                data: IconThemeData(color: ink),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: ink),
+                  child: builder == null
+                      ? widget.child!
+                      : ValueListenableBuilder(
+                          valueListenable: _sewn,
+                          builder: (context, sewn, _) => builder(context, sewn),
+                        ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

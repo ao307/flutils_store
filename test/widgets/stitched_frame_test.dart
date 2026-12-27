@@ -241,4 +241,48 @@ void main() {
     expect(style.copyWith(inset: 2).inset, 2);
     expect(style.copyWith(bow: false).bow, isFalse);
   });
+
+  testWidgets('what is on the cloth is clear of the seam and can be read', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: StitchedFrame(
+            progress: 0,
+            style: StitchedFrameStyle(color: Color(0xFF10204A)),
+            child: Text('here'),
+          ),
+        ),
+      ),
+    );
+    final cloth = tester.getRect(find.byType(StitchedFrame));
+    final text = tester.getRect(find.text('here'));
+    expect(text.left - cloth.left, 36);
+    final context = tester.element(find.text('here'));
+    expect(DefaultTextStyle.of(context).style.color, const Color(0xFFFFFFFF));
+  });
+
+  testWidgets('a builder follows the needle', (tester) async {
+    Future<void> show(double progress) => tester.pumpWidget(
+      MaterialApp(
+        home: StitchedFrame(
+          progress: progress,
+          builder: (_, sewn) => Text('${(sewn * 100).round()}'),
+        ),
+      ),
+    );
+    await show(0);
+    expect(find.text('0'), findsOneWidget);
+    await show(1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2600));
+    expect(find.text('50'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('100'), findsOneWidget);
+  });
+
+  test('it takes a child or a builder', () {
+    expect(() => StitchedFrame(progress: 0), throwsAssertionError);
+  });
 }

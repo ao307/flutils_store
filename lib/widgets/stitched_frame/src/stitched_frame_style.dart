@@ -13,6 +13,7 @@ class StitchedFrameStyle {
     this.shadow = const [],
     this.radius = 28,
     this.inset = 14,
+    this.padding,
     this.stitch = 15,
     this.gap = 8,
     this.threadWidth = 4,
@@ -45,8 +46,12 @@ class StitchedFrameStyle {
   /// The corners of the cloth; the seam follows them.
   final double radius;
 
-  /// How far in from the edge the seam runs. Keep your content further in.
+  /// How far in from the edge the seam runs.
   final double inset;
+
+  /// The space around what is on the cloth. By default 22 more than [inset], so
+  /// that nothing lies under the seam.
+  final EdgeInsetsGeometry? padding;
 
   /// The length of a stitch. It is stretched a little so that a whole number of
   /// them goes round.
@@ -89,6 +94,7 @@ class StitchedFrameStyle {
     List<BoxShadow>? shadow,
     double? radius,
     double? inset,
+    EdgeInsetsGeometry? padding,
     double? stitch,
     double? gap,
     double? threadWidth,
@@ -106,6 +112,7 @@ class StitchedFrameStyle {
     shadow: shadow ?? this.shadow,
     radius: radius ?? this.radius,
     inset: inset ?? this.inset,
+    padding: padding ?? this.padding,
     stitch: stitch ?? this.stitch,
     gap: gap ?? this.gap,
     threadWidth: threadWidth ?? this.threadWidth,

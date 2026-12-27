@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'card_page.dart';
 import 'expanding_card_controller.dart';
 import 'expanding_card_route.dart';
 import 'expanding_card_style.dart';
@@ -14,29 +15,27 @@ typedef ExpandingCardPageBuilder =
 ///
 /// ```dart
 /// ExpandingCard(
-///   pageBuilder: (context, close) => Scaffold(
-///     appBar: AppBar(leading: CloseButton(onPressed: close)),
-///     body: const Text('The whole story'),
-///   ),
-///   child: const Padding(
-///     padding: EdgeInsets.all(24),
-///     child: Text('The short one'),
-///   ),
+///   details: const Text('The whole story'),
+///   child: Image.asset('sea.jpg'),
 /// )
 /// ```
 ///
-/// Start the page with what the card shows, at the same proportions, and the
-/// two read as one thing that grows.
+/// The page is ready: the card at the top, the details under it, and a button to
+/// close. For a page of your own, give [pageBuilder] in place of [details];
+/// start it with what the card shows, at the same proportions, and the two read
+/// as one thing that grows.
 ///
 /// The card is drawn a second time while it travels, over the pages of the
 /// `Navigator`. So nothing in it can have a `GlobalKey`, and what it reads from
 /// a provider must be provided above the `Navigator`, or handed to it.
 class ExpandingCard extends StatefulWidget {
-  /// Creates a card that opens into the page of [pageBuilder].
+  /// Creates a card that opens into its [details], or into the page of
+  /// [pageBuilder]: give one of the two.
   const ExpandingCard({
     super.key,
     required this.child,
-    required this.pageBuilder,
+    this.details,
+    this.pageBuilder,
     this.controller,
     this.style = const ExpandingCardStyle(),
     this.enabled = true,
@@ -44,13 +43,19 @@ class ExpandingCard extends StatefulWidget {
     this.onOpened,
     this.onClosed,
     this.semanticLabel,
-  });
+  }) : assert(
+         (details == null) != (pageBuilder == null),
+         'Give an ExpandingCard either details or a pageBuilder',
+       );
 
   /// The card. Its corners are cut by [ExpandingCardStyle.radius].
   final Widget child;
 
-  /// The page.
-  final ExpandingCardPageBuilder pageBuilder;
+  /// What is under the card once it is open.
+  final Widget? details;
+
+  /// A whole page of your own, in place of the ready one.
+  final ExpandingCardPageBuilder? pageBuilder;
 
   /// Opens and closes it from outside.
   final ExpandingCardController? controller;
@@ -83,6 +88,10 @@ class _ExpandingCardState extends State<ExpandingCard>
     implements ExpandingCardHandle {
   ExpandingCardRoute? _route;
   bool _pressed = false;
+
+  /// What the open page shows, and the call to show it again.
+  late ExpandingCard _shown = widget;
+  final ValueNotifier<int> _news = ValueNotifier(0);
   bool _focused = false;
 
   @override
@@ -97,6 +106,13 @@ class _ExpandingCardState extends State<ExpandingCard>
   @override
   void didUpdateWidget(ExpandingCard old) {
     super.didUpdateWidget(old);
+    _shown = widget;
+    if (isOpen) {
+      // The page is elsewhere in the tree, which cannot be touched in a build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _news.value++;
+      });
+    }
     if (old.controller != widget.controller) {
       old.controller?.detach(this);
       widget.controller?.attach(this);
@@ -106,6 +122,7 @@ class _ExpandingCardState extends State<ExpandingCard>
   @override
   void dispose() {
     widget.controller?.detach(this);
+    _news.dispose();
     super.dispose();
   }
 
@@ -120,7 +137,7 @@ class _ExpandingCardState extends State<ExpandingCard>
     final route = ExpandingCardRoute(
       style: widget.style,
       still: still,
-      page: widget.pageBuilder,
+      page: widget.pageBuilder ?? _readyPage(navigator),
       // Read again on the way back: the list may have scrolled, the screen may
       // have turned, or the card may be gone.
       readCard: () => _read(navigator),
@@ -139,6 +156,27 @@ class _ExpandingCardState extends State<ExpandingCard>
     });
     widget.controller?.changed();
     return true;
+  }
+
+  /// The page of the details, with the look it has here.
+  ExpandingCardPageBuilder _readyPage(NavigatorState navigator) {
+    final size = (context.findRenderObject()! as RenderBox).size;
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final direction = Directionality.of(context);
+    return (_, close) => _AsHere(
+      themes: themes,
+      direction: direction,
+      child: ValueListenableBuilder(
+        valueListenable: _news,
+        builder: (_, _, _) => CardPage(
+          card: _shown.child,
+          shape: size.width / size.height,
+          details: _shown.details ?? const SizedBox.shrink(),
+          style: _shown.style,
+          onClose: close,
+        ),
+      ),
+    );
   }
 
   @override
@@ -163,13 +201,10 @@ class _ExpandingCardState extends State<ExpandingCard>
         Offset.zero & box.size,
       ),
       size: box.size,
-      // The card is moved out of its place in the tree while it travels, and
-      // must still see the text style and the direction it had there.
-      child: InheritedTheme.capture(from: context, to: navigator.context).wrap(
-        Directionality(
-          textDirection: Directionality.of(context),
-          child: widget.child,
-        ),
+      child: _AsHere(
+        themes: InheritedTheme.capture(from: context, to: navigator.context),
+        direction: Directionality.of(context),
+        child: widget.child,
       ),
     );
   }
@@ -242,4 +277,22 @@ class _ExpandingCardState extends State<ExpandingCard>
       ),
     );
   }
+}
+
+/// [child], moved out of its place in the tree, with the text style and the
+/// direction it had there.
+class _AsHere extends StatelessWidget {
+  const _AsHere({
+    required this.themes,
+    required this.direction,
+    required this.child,
+  });
+
+  final CapturedThemes themes;
+  final TextDirection direction;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      themes.wrap(Directionality(textDirection: direction, child: child));
 }

@@ -101,7 +101,6 @@ class _DominoListExampleState extends State<DominoListExample> {
                   padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                   sliver: SliverDominoList<int>(
                     items: _left,
-                    idOf: (thing) => thing,
                     style: const DominoListStyle(spacing: 14),
                     itemBuilder: (context, thing, _) => _Domino(
                       pips: _Words.counts[thing],
