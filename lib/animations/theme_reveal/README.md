@@ -1,0 +1,151 @@
+# Theme reveal
+
+A light/dark switch: the sun turns into a moon, and the new theme spreads over
+the whole screen from the button.
+
+## Use it
+
+1. Copy this folder into your project's `lib/`.
+2. Import `theme_reveal.dart`.
+
+```dart
+import 'package:flutter/material.dart';
+
+import 'theme_reveal/theme_reveal.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ThemeMode _mode = ThemeMode.light;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: _mode,
+      // Flutter's own fade would mix with the reveal.
+      themeAnimationDuration: Duration.zero,
+      // Once, around the whole app.
+      builder: (context, child) => ThemeReveal(child: child!),
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Theme reveal'),
+          actions: [
+            ThemeRevealButton(
+              tooltip: 'Switch theme',
+              onChanged: (mode) => setState(() => _mode = mode),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+The folder does not save the choice: keep it wherever your app keeps its
+settings.
+
+## Your own icon
+
+Two widgets that take turns, of any kind:
+
+```dart
+ThemeRevealButton(
+  lightIcon: const Icon(Icons.wb_sunny),
+  darkIcon: const Icon(Icons.nightlight),
+  onChanged: changeMode,
+)
+```
+
+Or draw every moment yourself, from `0` (light) to `1` (dark):
+
+```dart
+ThemeRevealButton(
+  iconBuilder: (context, moon) => Transform.rotate(
+    angle: moon * 3.14,
+    child: const Icon(Icons.contrast),
+  ),
+  onChanged: changeMode,
+)
+```
+
+## From any widget
+
+A switch, a list row, a picture: anything can start the change. It spreads from the widget whose `context`
+you pass:
+
+```dart
+class DarkRow extends StatelessWidget {
+  const DarkRow({super.key, required this.onChanged});
+
+  final ValueChanged<ThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: const Text('Go dark'),
+    onTap: () => ThemeReveal.run(context, () => onChanged(ThemeMode.dark)),
+  );
+}
+```
+
+That `context` must be inside `ThemeReveal`: the one of the widget that builds
+`MaterialApp` is above it, and the theme would change with no animation.
+
+`change` must switch the theme straight away. The returned future completes
+when the reveal ends.
+
+## Options
+
+### ThemeReveal
+
+| Name | Default | What it does |
+|---|---|---|
+| `child` | required | What changes theme, usually the whole app |
+| `style` | `ThemeRevealStyle()` | The motion of every change |
+
+### ThemeRevealButton
+
+| Name | Default | What it does |
+|---|---|---|
+| `onChanged` | required | Gives you the mode to change to; `null` disables the button |
+| `lightIcon`, `darkIcon` | the sun and the moon | Your own icons, given together |
+| `iconBuilder` | none | Your own icon at any moment of the change |
+| `size` | `24` | The size of the icon |
+| `color` | your theme's | The colour of the icon |
+| `buttonStyle` | your theme's | Background, border, shape and padding, from `IconButton.styleFrom` |
+| `tooltip` | none | The hint and the screen reader's label |
+| `style` | from `ThemeReveal` | The motion of this button's change |
+| `onCompleted` | none | Called when the new theme covers the screen |
+
+### ThemeRevealStyle
+
+| Name | Default | What it does |
+|---|---|---|
+| `duration` | 650 ms | How long the new theme takes to cover the screen |
+| `curve` | `Curves.easeInOutCubic` | The pace of the growth |
+| `shape` | `ThemeRevealStyle.circle` | `circle`, `diamond`, `star`, or your own `Path Function(Offset center, double radius)` |
+| `from` | `Alignment.center` | The starting point inside the button |
+
+### ThemeReveal.run
+
+| Name | Default | What it does |
+|---|---|---|
+| `context` | required | The widget to start from |
+| `change` | required | Your code that switches the theme |
+| `style` | from `ThemeReveal` | The motion of this change |
+
+`ThemeRevealIcon(moon: 0…1)` is the sun/moon alone, to drive as you like.
+
+## Good to know
+
+- With "reduce motion" on in the system, the theme changes at once.
+- The page stays live during the reveal: it can be tapped and scrolled.
