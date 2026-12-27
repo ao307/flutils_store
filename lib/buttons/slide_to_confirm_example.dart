@@ -31,8 +31,8 @@ class SlideToConfirmExample extends StatefulWidget {
 enum _Payment { card, wallet }
 
 class _SlideToConfirmExampleState extends State<SlideToConfirmExample> {
-  _Payment _payment = _Payment.card;
-  bool _declined = false;
+  late _Payment _payment;
+  late bool _declined;
 
   Future<void> _pay() async {
     // What was chosen when it was slid, whatever is tapped meanwhile.
@@ -41,6 +41,13 @@ class _SlideToConfirmExampleState extends State<SlideToConfirmExample> {
     // Your server goes here.
     await Future<void>.delayed(const Duration(milliseconds: 1700));
     if (payment == _Payment.wallet) throw Exception('Not enough money');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _payment = _Payment.card;
+    _declined = false;
   }
 
   @override

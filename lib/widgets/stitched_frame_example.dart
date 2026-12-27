@@ -35,8 +35,15 @@ class _StitchedFrameExampleState extends State<StitchedFrameExample> {
   static const _photos = 24;
 
   Timer? _upload;
-  _Sending _state = _Sending.ready;
-  double _progress = 0;
+  late _Sending _state;
+  late double _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    _state = _Sending.ready;
+    _progress = 0;
+  }
 
   @override
   void dispose() {

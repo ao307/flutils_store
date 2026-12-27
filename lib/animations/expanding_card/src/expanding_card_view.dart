@@ -87,12 +87,12 @@ class ExpandingCard extends StatefulWidget {
 class _ExpandingCardState extends State<ExpandingCard>
     implements ExpandingCardHandle {
   ExpandingCardRoute? _route;
-  bool _pressed = false;
+  late bool _pressed;
 
   /// What the open page shows, and the call to show it again.
-  late ExpandingCard _shown = widget;
-  final ValueNotifier<int> _news = ValueNotifier(0);
-  bool _focused = false;
+  late ExpandingCard _shown;
+  late final ValueNotifier<int> _news;
+  late bool _focused;
 
   @override
   bool get isOpen => _route != null;
@@ -100,6 +100,10 @@ class _ExpandingCardState extends State<ExpandingCard>
   @override
   void initState() {
     super.initState();
+    _pressed = false;
+    _shown = widget;
+    _news = ValueNotifier(0);
+    _focused = false;
     widget.controller?.attach(this);
   }
 

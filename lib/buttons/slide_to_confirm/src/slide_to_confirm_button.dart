@@ -106,14 +106,14 @@ class _SlideToConfirmState extends State<SlideToConfirm>
   late final AnimationController _spin;
   late final Listenable _motion;
 
-  SlideToConfirmStatus _status = SlideToConfirmStatus.idle;
-  bool _dragging = false;
-  bool _focused = false;
-  double _travel = 1;
+  late SlideToConfirmStatus _status;
+  late bool _dragging;
+  late bool _focused;
+  late double _travel;
 
   /// Grows with every start and reset: work that ends after a reset finds
   /// another number, and leaves the button alone.
-  int _run = 0;
+  late int _run;
   Timer? _timer;
   Completer<void>? _wait;
 
@@ -134,6 +134,11 @@ class _SlideToConfirmState extends State<SlideToConfirm>
   @override
   void initState() {
     super.initState();
+    _status = SlideToConfirmStatus.idle;
+    _dragging = false;
+    _focused = false;
+    _travel = 1;
+    _run = 0;
     _slide = AnimationController(vsync: this)..addListener(_onSlide);
     _close = AnimationController(vsync: this);
     _done = AnimationController(vsync: this);

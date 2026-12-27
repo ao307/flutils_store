@@ -45,6 +45,51 @@ void main() => runApp(
 `check` can also ask a server: `check: (text) => api.isRight(text)`. The button
 in the field waits with it.
 
+For a code of a known length, it is checked by itself with the last digit, and
+only digits can be written, also when something is pasted:
+
+```dart
+GoldenCrack.field(
+  length: 4,
+  digitsOnly: true,
+  check: (text) => text == '2468',
+)
+```
+
+To check it from anywhere, such as a button of the page or a tap on a picture,
+make a controller in the `State` of your page:
+
+```dart
+late final GoldenCrackController door;
+
+@override
+void initState() {
+  super.initState();
+  door = GoldenCrackController();
+}
+
+@override
+void dispose() {
+  door.dispose();
+  super.dispose();
+}
+```
+
+Then, from anywhere:
+
+```dart
+GoldenCrack.field(
+  controller: door,
+  showButton: false,
+  check: (text) => text == '2468',
+)
+
+door.submit();   // checks what is written, and gives the answer
+door.reset();    // empty and whole again
+door.status;     // whole, broken or mended
+door.isChecking; // waiting for a slow answer
+```
+
 Around anything else, give it a `child` and tell it what to show:
 
 ```dart
@@ -59,8 +104,8 @@ GoldenCrack(
 
 It is only the surface: put any field, card or button on it, without a
 background of its own. The background and borders that your theme gives to text
-fields are left out by themselves. What is on it stays whole, so it can be typed in while
-broken.
+fields are left out by themselves. What is on it stays whole, so it can be typed
+in while broken.
 
 ## Options
 
@@ -72,7 +117,12 @@ broken.
 | `hint` | none | What the empty field asks for |
 | `wrongText`, `rightText` | none | What is said under the field |
 | `onRight` | none | The text was right |
-| `controller`, `keyboardType`, `obscureText`, `textStyle` | as in a `TextField` | The text |
+| `controller` | none | Checks and empties it from anywhere |
+| `length` | any | How long the text is; it is checked by itself once full |
+| `digitsOnly` | `false` | Only digits, written as 0 to 9 from any keyboard |
+| `inputFormatters` | none | Rules of your own for what can be written |
+| `showButton` | `true` | The button in the field |
+| `textController`, `keyboardType`, `obscureText`, `textStyle` | as in a `TextField` | The text |
 | `submitLabel` | "Continue", in the app's language | What a screen reader calls the button |
 | `child` | required without `.field` | What sits on the surface |
 | `status` | `whole` | `whole`, `broken` or `mended`; a change is animated |

@@ -65,16 +65,33 @@ here. The two then read as one thing that grows.
 
 ## From outside
 
-```dart
-final card = ExpandingCardController();
+In the `State` of your page:
 
+```dart
+late final ExpandingCardController card;
+
+@override
+void initState() {
+  super.initState();
+  card = ExpandingCardController();
+}
+
+@override
+void dispose() {
+  card.dispose();
+  super.dispose();
+}
+```
+
+Then, from anywhere:
+
+```dart
 card.open();
 card.close();
 card.isOpen;
 ```
 
-Its listeners hear when it opens and when it is back. Dispose it when you are
-done.
+Its listeners hear when it opens and when it is back.
 
 ## Options
 

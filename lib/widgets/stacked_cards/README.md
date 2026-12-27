@@ -91,9 +91,27 @@ as big as its biggest card.
 
 ## From outside
 
-```dart
-final cards = StackedCardsController();
+In the `State` of your page:
 
+```dart
+late final StackedCardsController cards;
+
+@override
+void initState() {
+  super.initState();
+  cards = StackedCardsController();
+}
+
+@override
+void dispose() {
+  cards.dispose();
+  super.dispose();
+}
+```
+
+Then, from anywhere:
+
+```dart
 StackedCards(controller: cards, itemCount: 5, itemBuilder: buildCard);
 
 cards.swipe(AxisDirection.right); // send the front card away
@@ -102,7 +120,7 @@ cards.jumpTo(3);                  // put an item in front
 ```
 
 `cards.index`, `cards.canUndo` and `cards.isAttached` say where it stands, and
-its listeners hear every change of the front card. Dispose it when you are done.
+its listeners hear every change of the front card.
 
 ## Options
 

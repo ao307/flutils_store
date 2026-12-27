@@ -84,12 +84,12 @@ class _StitchedFrameState extends State<StitchedFrame>
   late final Ticker _ticker;
   late final ValueNotifier<double> _sewn;
   late final ValueNotifier<double> _bow;
-  Duration _last = Duration.zero;
-  bool _still = false;
-  bool _unravelling = false;
+  late Duration _last;
+  late bool _still;
+  late bool _unravelling;
 
   /// How fast the thread comes out, against the average: faster and faster.
-  double _pull = _firstPull;
+  late double _pull;
 
   static const _firstPull = 0.4;
 
@@ -99,6 +99,10 @@ class _StitchedFrameState extends State<StitchedFrame>
   @override
   void initState() {
     super.initState();
+    _last = Duration.zero;
+    _still = false;
+    _unravelling = false;
+    _pull = _firstPull;
     _ticker = createTicker(_onTick);
     _sewn = ValueNotifier(widget.progress);
     _bow = ValueNotifier(widget.progress == 1 && widget.style.bow ? 1 : 0);

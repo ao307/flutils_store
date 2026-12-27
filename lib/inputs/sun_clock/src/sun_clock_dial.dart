@@ -58,7 +58,13 @@ class SunClockDial extends StatefulWidget {
 }
 
 class _SunClockDialState extends State<SunClockDial> {
-  bool _focused = false;
+  late bool _focused;
+
+  @override
+  void initState() {
+    super.initState();
+    _focused = false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +195,7 @@ class _Turner extends StatefulWidget {
 
 class _TurnerState extends State<_Turner> {
   double? _last;
-  bool _turned = false;
+  late bool _turned;
 
   double _angle(Offset at) {
     final size = context.size!;
@@ -222,6 +228,12 @@ class _TurnerState extends State<_Turner> {
     _last = null;
     // A mere touch changes nothing, not even a sun on its way.
     if (_turned) widget.clock.settle();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _turned = false;
   }
 
   @override

@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'crack_surface.dart';
+import 'digits_only.dart';
+import 'golden_crack_controller.dart';
 import 'golden_crack_style.dart';
 
 /// The text field of `GoldenCrack.field`: it checks its text, and breaks or is
@@ -17,6 +20,11 @@ class CrackField extends StatefulWidget {
     required this.rightText,
     required this.onRight,
     required this.controller,
+    required this.textController,
+    required this.length,
+    required this.digitsOnly,
+    required this.inputFormatters,
+    required this.showButton,
     required this.keyboardType,
     required this.obscureText,
     required this.textStyle,
@@ -43,8 +51,23 @@ class CrackField extends StatefulWidget {
   /// Called when the text was right.
   final VoidCallback? onRight;
 
+  /// Moves it from outside.
+  final GoldenCrackController? controller;
+
   /// The text, if it is needed outside.
-  final TextEditingController? controller;
+  final TextEditingController? textController;
+
+  /// How long the text is, if that is known.
+  final int? length;
+
+  /// Whether only digits can be written.
+  final bool digitsOnly;
+
+  /// More rules for what can be written.
+  final List<TextInputFormatter> inputFormatters;
+
+  /// Whether the button is in the field.
+  final bool showButton;
 
   /// The keyboard.
   final TextInputType? keyboardType;
@@ -77,44 +100,113 @@ class CrackField extends StatefulWidget {
   State<CrackField> createState() => _CrackFieldState();
 }
 
-class _CrackFieldState extends State<CrackField> {
+class _CrackFieldState extends State<CrackField> implements GoldenCrackHandle {
   /// Its own text, for as long as none is given.
-  TextEditingController? _own;
-  GoldenCrackStatus _status = GoldenCrackStatus.whole;
-  bool _checking = false;
+  late final TextEditingController _own;
+  late GoldenCrackStatus _status;
 
-  TextEditingController get _text =>
-      widget.controller ?? (_own ??= TextEditingController());
+  /// The answer that is awaited.
+  Future<bool>? _answer;
+
+  /// The text that was right.
+  String? _right;
+
+  /// Another number for each check and each reset, to know an old answer.
+  late int _turn;
+
+  TextEditingController get _text => widget.textController ?? _own;
+
+  @override
+  GoldenCrackStatus get status => _status;
+
+  @override
+  bool get isChecking => _answer != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _own = TextEditingController();
+    _status = GoldenCrackStatus.whole;
+    _turn = 0;
+    widget.controller?.attach(this);
+  }
+
+  @override
+  void didUpdateWidget(CrackField old) {
+    super.didUpdateWidget(old);
+    if (old.controller == widget.controller) return;
+    old.controller?.detach(this);
+    widget.controller?.attach(this);
+  }
 
   @override
   void dispose() {
-    _own?.dispose();
+    widget.controller?.detach(this);
+    _own.dispose();
     super.dispose();
   }
 
-  Future<void> _check() async {
-    if (_checking) return;
-    setState(() => _checking = true);
-    var right = false;
-    try {
-      right = await widget.check(_text.text);
-      if (!mounted) return;
-      setState(
-        () => _status = right
-            ? GoldenCrackStatus.mended
-            : GoldenCrackStatus.broken,
-      );
-    } finally {
-      // What the check threw is for whoever wrote it; the field is usable again.
-      if (mounted) setState(() => _checking = false);
-    }
-    if (right) widget.onRight?.call();
+  /// Shows a change here, and tells it to the controller.
+  void _show(VoidCallback change) {
+    setState(change);
+    widget.controller?.changed();
   }
 
-  void _changed(String _) {
+  @override
+  Future<bool> submit() {
+    if (_answer case final awaited?) return awaited;
+    // Pressed again after the code was checked by itself.
+    if (_status == GoldenCrackStatus.mended && _text.text == _right) {
+      return Future.value(true);
+    }
+    final answer = _ask(++_turn);
+    _show(() {
+      _answer = answer;
+    });
+    return answer;
+  }
+
+  Future<bool> _ask(int turn) async {
+    final text = _text.text;
+    var right = false;
+    try {
+      // A check that throws at once is caught like a slow one.
+      right = await Future.sync(() => widget.check(text));
+    } finally {
+      // What the check threw is for whoever wrote it; the field is usable again.
+      if (mounted && turn == _turn) _show(() => _answer = null);
+    }
+    if (!mounted || turn != _turn) return right;
+    _show(
+      () =>
+          _status = right ? GoldenCrackStatus.mended : GoldenCrackStatus.broken,
+    );
+    if (right) {
+      _right = text;
+      widget.onRight?.call();
+    } else if (widget.length != null) {
+      // A full field takes no more: the next digit starts the code again.
+      _text.selection = TextSelection(baseOffset: 0, extentOffset: text.length);
+    }
+    return right;
+  }
+
+  @override
+  void reset() {
+    _turn++;
+    _text.clear();
+    _show(() {
+      _answer = null;
+      _status = GoldenCrackStatus.whole;
+    });
+  }
+
+  void _changed(String text) {
     // The gold was for the text that was right.
-    if (_status != GoldenCrackStatus.mended) return;
-    setState(() => _status = GoldenCrackStatus.whole);
+    if (_status == GoldenCrackStatus.mended) {
+      _show(() => _status = GoldenCrackStatus.whole);
+    }
+    if (text.characters.length == widget.length) unawaited(submit());
   }
 
   @override
@@ -145,10 +237,18 @@ class _CrackFieldState extends State<CrackField> {
           onSettled: widget.onSettled,
           child: TextField(
             controller: _text,
-            readOnly: _checking,
+            readOnly: isChecking,
             onChanged: _changed,
-            onSubmitted: (_) => unawaited(_check()),
-            keyboardType: widget.keyboardType,
+            onSubmitted: (_) => unawaited(submit()),
+            keyboardType:
+                widget.keyboardType ??
+                (widget.digitsOnly ? TextInputType.number : null),
+            inputFormatters: [
+              if (widget.digitsOnly) const DigitsOnly(),
+              ...widget.inputFormatters,
+              if (widget.length case final length?)
+                LengthLimitingTextInputFormatter(length),
+            ],
             obscureText: widget.obscureText,
             cursorColor: ink,
             style: (theme.textTheme.titleLarge ?? const TextStyle())
@@ -160,16 +260,18 @@ class _CrackFieldState extends State<CrackField> {
                 color: ink.withValues(alpha: 0.75),
               ),
               contentPadding: const EdgeInsets.all(24),
-              suffixIcon: Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: _Submit(
-                  label: widget.submitLabel,
-                  color: ink,
-                  checking: _checking,
-                  right: _status == GoldenCrackStatus.mended,
-                  onPressed: () => unawaited(_check()),
-                ),
-              ),
+              suffixIcon: !widget.showButton
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 12),
+                      child: _Submit(
+                        label: widget.submitLabel,
+                        color: ink,
+                        checking: isChecking,
+                        right: _status == GoldenCrackStatus.mended,
+                        onPressed: () => unawaited(submit()),
+                      ),
+                    ),
             ),
           ),
         ),

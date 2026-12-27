@@ -56,7 +56,7 @@ class _CrackSurfaceState extends State<CrackSurface>
     with TickerProviderStateMixin {
   late final AnimationController _open;
   late final AnimationController _gold;
-  int _move = 0;
+  late int _move;
 
   /// The pieces are cut once for each size, not for each frame.
   CrackShape? _shape;
@@ -65,6 +65,7 @@ class _CrackSurfaceState extends State<CrackSurface>
   @override
   void initState() {
     super.initState();
+    _move = 0;
     _open = AnimationController(
       vsync: this,
       value: widget.status == GoldenCrackStatus.broken ? 1 : 0,

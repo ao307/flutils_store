@@ -21,8 +21,12 @@ abstract interface class StackedCardsHandle {
 /// Moves a `StackedCards` from outside: from a button, a timer, anything.
 ///
 /// ```dart
-/// final cards = StackedCardsController();
-/// // ...
+/// late final StackedCardsController cards;
+///
+/// // in initState
+/// cards = StackedCardsController();
+///
+/// // from anywhere
 /// cards.swipe(AxisDirection.right);
 /// cards.undo();
 /// ```

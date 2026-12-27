@@ -42,13 +42,13 @@ class LiquidPages extends StatefulWidget {
 }
 
 class _LiquidPagesState extends State<LiquidPages> {
-  late final Object _first = _idOf(widget.currentIndex);
+  late final Object _first;
 
   /// The pages opened so far; the others are not built until they are.
-  late Set<Object> _opened = {_first};
+  late Set<Object> _opened;
 
   /// One for each page, so that each list keeps its own place.
-  final Map<Object, ScrollController> _scrolls = {};
+  late final Map<Object, ScrollController> _scrolls;
 
   /// What tells a page from the others: its key, which stays with it when the
   /// items change places, or else its place.
@@ -56,6 +56,14 @@ class _LiquidPagesState extends State<LiquidPages> {
 
   ScrollController _scrollOf(int index) =>
       _scrolls.putIfAbsent(_idOf(index), ScrollController.new);
+
+  @override
+  void initState() {
+    super.initState();
+    _first = _idOf(widget.currentIndex);
+    _opened = {_first};
+    _scrolls = {};
+  }
 
   @override
   void didUpdateWidget(LiquidPages old) {

@@ -43,13 +43,19 @@ class ThemeRevealExample extends StatefulWidget {
 }
 
 class _ThemeRevealExampleState extends State<ThemeRevealExample> {
-  int _shape = 0;
+  late int _shape;
 
   static const List<ThemeRevealShape> _shapes = [
     ThemeRevealStyle.circle,
     ThemeRevealStyle.diamond,
     ThemeRevealStyle.star,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _shape = 0;
+  }
 
   @override
   Widget build(BuildContext context) {

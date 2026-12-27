@@ -40,12 +40,12 @@ class PullToClose extends StatefulWidget {
 class _PullToCloseState extends State<PullToClose>
     with SingleTickerProviderStateMixin {
   late final AnimationController _back;
-  double _backFrom = 0;
+  late double _backFrom;
   int? _finger;
   VelocityTracker? _speed;
 
   /// Whether a list that bounces is what pulls the page.
-  bool _bouncing = false;
+  late bool _bouncing;
 
   /// A list that bounces moves half as far as the finger.
   static const double _bounceShare = 2;
@@ -53,6 +53,8 @@ class _PullToCloseState extends State<PullToClose>
   @override
   void initState() {
     super.initState();
+    _backFrom = 0;
+    _bouncing = false;
     _back =
         AnimationController(
           vsync: this,

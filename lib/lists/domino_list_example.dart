@@ -27,8 +27,8 @@ class DominoListExample extends StatefulWidget {
 class _DominoListExampleState extends State<DominoListExample> {
   static const _all = [0, 1, 2, 3, 4, 5, 6];
 
-  List<int> _left = _all;
-  List<int> _packed = const [];
+  late List<int> _left;
+  late List<int> _packed;
 
   void _pack(int thing) => setState(() {
     _left = [..._left.where((other) => other != thing)];
@@ -39,6 +39,13 @@ class _DominoListExampleState extends State<DominoListExample> {
     _packed = _packed.sublist(0, _packed.length - 1);
     _left = [..._all.where((thing) => !_packed.contains(thing))];
   });
+
+  @override
+  void initState() {
+    super.initState();
+    _left = _all;
+    _packed = const [];
+  }
 
   @override
   Widget build(BuildContext context) {

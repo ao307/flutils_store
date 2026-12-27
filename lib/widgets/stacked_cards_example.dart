@@ -29,7 +29,13 @@ class StackedCardsExample extends StatefulWidget {
 }
 
 class _StackedCardsExampleState extends State<StackedCardsExample> {
-  bool _quiz = false;
+  late bool _quiz;
+
+  @override
+  void initState() {
+    super.initState();
+    _quiz = false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +92,13 @@ class _Wallet extends StatefulWidget {
 }
 
 class _WalletState extends State<_Wallet> {
-  int _front = 0;
+  late int _front;
+
+  @override
+  void initState() {
+    super.initState();
+    _front = 0;
+  }
 
   @override
   Widget build(BuildContext context) {

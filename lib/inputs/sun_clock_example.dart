@@ -27,7 +27,13 @@ class SunClockExample extends StatefulWidget {
 }
 
 class _SunClockExampleState extends State<SunClockExample> {
-  int _table = 1;
+  late int _table;
+
+  @override
+  void initState() {
+    super.initState();
+    _table = 1;
+  }
 
   @override
   Widget build(BuildContext context) {

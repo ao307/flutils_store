@@ -169,11 +169,11 @@ class _StackedCardsState extends State<StackedCards>
 
   /// What to add to a position to get the card's own number, which stays the
   /// same when the list changes and positions move.
-  int _shift = 0;
+  late int _shift;
 
   /// The cards of the last build, by number: one that leaves is still shown
   /// when its item is no longer in the list.
-  Map<int, Widget> _built = const {};
+  late Map<int, Widget> _built;
 
   /// How far the front card is from its place.
   late final ValueNotifier<Offset> _offset;
@@ -184,32 +184,43 @@ class _StackedCardsState extends State<StackedCards>
   /// Brings the pile forward after a card left; [_lagFrom] is how far back it
   /// was, in cards, when this started.
   late final AnimationController _advance;
-  double _lagFrom = 0;
+  late double _lagFrom;
 
   /// The front card's share of that. It is as far back as the rest after a
   /// swipe, but a card that was undone comes from outside, not from the back.
-  double _frontShare = 1;
+  late double _frontShare;
 
   late final List<_Leaving> _leaving;
   late final List<_Gone> _gone;
 
-  Size _cardSize = const Size(1, 1);
-  Offset _returnFrom = Offset.zero;
-  Offset _grabOffset = Offset.zero;
-  Offset _grabPoint = Offset.zero;
+  late Size _cardSize;
+  late Offset _returnFrom;
+  late Offset _grabOffset;
+  late Offset _grabPoint;
 
   /// A card held by its lower half turns the other way, as paper would.
-  double _tiltSign = 1;
-  bool _dragging = false;
+  late double _tiltSign;
+  late bool _dragging;
 
   /// Whether anything is out of its place.
-  bool _moving = false;
+  late bool _moving;
 
   StackedCardsStyle get _style => widget.style;
 
   @override
   void initState() {
     super.initState();
+    _shift = 0;
+    _built = const {};
+    _lagFrom = 0;
+    _frontShare = 1;
+    _cardSize = const Size(1, 1);
+    _returnFrom = Offset.zero;
+    _grabOffset = Offset.zero;
+    _grabPoint = Offset.zero;
+    _tiltSign = 1;
+    _dragging = false;
+    _moving = false;
     _position = widget.initialIndex;
     _offset = ValueNotifier(Offset.zero);
     _return = AnimationController(vsync: this)

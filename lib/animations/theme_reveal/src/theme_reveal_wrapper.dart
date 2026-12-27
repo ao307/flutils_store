@@ -154,17 +154,19 @@ class ThemeReveal extends StatefulWidget {
 
 class _ThemeRevealState extends State<ThemeReveal>
     with SingleTickerProviderStateMixin {
-  late ThemeMode _mode = widget.initialMode;
+  late ThemeMode _mode;
   late final GlobalKey _contentKey;
   late final AnimationController _controller;
 
   /// The old theme, while it is being uncovered.
   _OldLook? _old;
-  bool _preparing = false;
+  late bool _preparing;
 
   @override
   void initState() {
     super.initState();
+    _mode = widget.initialMode;
+    _preparing = false;
     _contentKey = GlobalKey();
     _controller = AnimationController(vsync: this);
   }

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'crack_field.dart';
 import 'crack_surface.dart';
+import 'golden_crack_controller.dart';
 import 'golden_crack_style.dart';
 
 /// A surface that cracks when something is wrong, and is mended with gold once
@@ -48,6 +50,11 @@ class GoldenCrack extends StatelessWidget {
        rightText = null,
        onRight = null,
        controller = null,
+       textController = null,
+       length = null,
+       digitsOnly = false,
+       inputFormatters = const [],
+       showButton = true,
        keyboardType = null,
        obscureText = false,
        textStyle = null,
@@ -63,6 +70,11 @@ class GoldenCrack extends StatelessWidget {
     this.rightText,
     this.onRight,
     this.controller,
+    this.textController,
+    this.length,
+    this.digitsOnly = false,
+    this.inputFormatters = const [],
+    this.showButton = true,
     this.keyboardType,
     this.obscureText = false,
     this.textStyle,
@@ -72,7 +84,8 @@ class GoldenCrack extends StatelessWidget {
     this.seed = 4,
     this.haptics = true,
     this.onSettled,
-  }) : child = null,
+  }) : assert(length == null || length > 0, 'length must be more than 0'),
+       child = null,
        status = GoldenCrackStatus.whole;
 
   /// What sits on the surface. The background and the borders that the theme
@@ -99,10 +112,28 @@ class GoldenCrack extends StatelessWidget {
   /// gold, use [onSettled].
   final VoidCallback? onRight;
 
-  /// The text of the field, if you need it outside.
-  final TextEditingController? controller;
+  /// Checks and empties the field from anywhere in the page.
+  final GoldenCrackController? controller;
 
-  /// The keyboard of the field.
+  /// The text of the field, if you need it outside.
+  final TextEditingController? textController;
+
+  /// How long the text is, such as 4 for a door code: no more can be written, and
+  /// it is checked by itself once it is full.
+  final int? length;
+
+  /// Whether only digits can be written, also when something is pasted. Those of
+  /// an Arabic keyboard are written as 0 to 9.
+  final bool digitsOnly;
+
+  /// Rules of your own for what can be written.
+  final List<TextInputFormatter> inputFormatters;
+
+  /// Whether the button is in the field. Without it, the field is checked by the
+  /// keyboard's button, by [length], or by [controller].
+  final bool showButton;
+
+  /// The keyboard of the field; that of numbers with [digitsOnly].
   final TextInputType? keyboardType;
 
   /// Whether the text of the field is hidden, as a password is.
@@ -151,6 +182,11 @@ class GoldenCrack extends StatelessWidget {
       rightText: rightText,
       onRight: onRight,
       controller: controller,
+      textController: textController,
+      length: length,
+      digitsOnly: digitsOnly,
+      inputFormatters: inputFormatters,
+      showButton: showButton,
       keyboardType: keyboardType,
       obscureText: obscureText,
       textStyle: textStyle,

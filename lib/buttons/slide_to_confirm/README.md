@@ -68,15 +68,33 @@ SlideToConfirm(
 
 ## From outside
 
-```dart
-final slider = SlideToConfirmController();
+In the `State` of your page:
 
+```dart
+late final SlideToConfirmController slider;
+
+@override
+void initState() {
+  super.initState();
+  slider = SlideToConfirmController();
+}
+
+@override
+void dispose() {
+  slider.dispose();
+  super.dispose();
+}
+```
+
+Then, from anywhere:
+
+```dart
 slider.confirm(); // slides by itself
 slider.reset();   // back to the start
 slider.status;    // idle, loading or success
 ```
 
-Its listeners hear every change of `status`. Dispose it when you are done.
+Its listeners hear every change of `status`.
 
 ## Options
 

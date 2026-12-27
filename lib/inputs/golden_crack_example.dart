@@ -34,7 +34,13 @@ class GoldenCrackExample extends StatefulWidget {
 }
 
 class _GoldenCrackExampleState extends State<GoldenCrackExample> {
-  bool _open = false;
+  late bool _open;
+
+  @override
+  void initState() {
+    super.initState();
+    _open = false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,12 +75,13 @@ class _GoldenCrackExampleState extends State<GoldenCrackExample> {
                 const SizedBox(height: 24),
                 GoldenCrack.field(
                   hint: words.password,
-                  check: (text) => text.trim() == '2468',
+                  length: 4,
+                  digitsOnly: true,
+                  check: (text) => text == '2468',
                   wrongText: words.wrong,
                   rightText: words.right,
                   submitLabel: words.enter,
                   onRight: () => setState(() => _open = true),
-                  keyboardType: TextInputType.number,
                   textStyle: const TextStyle(letterSpacing: 6),
                   style: const GoldenCrackStyle(
                     color: _glaze,

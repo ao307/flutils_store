@@ -111,8 +111,8 @@ class _SunClockState extends State<SunClock>
     implements SunClockHandle {
   late final AnimationController _move;
   late double _minutes;
-  double _from = 0;
-  double _by = 0;
+  late double _from;
+  late double _by;
 
   /// What was told last, so that its return is not taken for a new time.
   late TimeOfDay _told;
@@ -125,6 +125,8 @@ class _SunClockState extends State<SunClock>
   @override
   void initState() {
     super.initState();
+    _from = 0;
+    _by = 0;
     final start = widget.time ?? widget.initialTime;
     _minutes = _minutesOf(start ?? TimeOfDay.now());
     // An exact time of yours is shown as it is; now is one that can be picked.

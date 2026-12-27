@@ -116,7 +116,6 @@ void main() {
     await _pump(tester, const GoldenCrackExample());
     Future<void> enter(String code) async {
       await tester.enterText(find.byType(TextField), code);
-      await tester.tap(find.byTooltip('Open the door'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
     }

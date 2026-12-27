@@ -68,7 +68,7 @@ class LiquidNavBar extends StatefulWidget {
 }
 
 class _LiquidNavBarState extends State<LiquidNavBar> {
-  late int _kept = widget.currentIndex ?? widget.initialIndex;
+  late int _kept;
 
   /// The key of the open page, to find it when the items change places.
   Key? _keptKey;
@@ -78,6 +78,7 @@ class _LiquidNavBarState extends State<LiquidNavBar> {
   @override
   void initState() {
     super.initState();
+    _kept = widget.currentIndex ?? widget.initialIndex;
     _check();
     _keptKey = widget.items[_index].page?.key;
   }

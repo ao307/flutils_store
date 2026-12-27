@@ -49,7 +49,7 @@ class _LiquidBarState extends State<LiquidBar>
   /// Where the drop set off from, in items, and how high it was: a new choice
   /// half way carries on from there.
   late double _from;
-  double _fromLift = 1;
+  late double _fromLift;
 
   /// The chosen item's own colour, as it was last given.
   Color? _ownColor;
@@ -69,6 +69,7 @@ class _LiquidBarState extends State<LiquidBar>
   @override
   void initState() {
     super.initState();
+    _fromLift = 1;
     _ownColor = widget.items[widget.currentIndex].color;
     _from = widget.currentIndex.toDouble();
     _fromIndex = widget.currentIndex;
