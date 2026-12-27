@@ -5,16 +5,34 @@ project: Flutter only, no extra packages, no assets, nothing to set up.
 
 ## Use a design
 
-1. Open its folder: `lib/<section>/<design>/`.
-2. Copy the whole folder anywhere inside your project's `lib/`.
-3. Import its entry file, the one named after the folder. The design's own
-   README shows how to use it.
-
-To copy one folder without cloning the repository:
+Once on your computer:
 
 ```bash
-npx degit ao307/flutils_store/lib/<section>/<design> lib/<design>
+dart pub global activate -s git https://github.com/ao307/flutils_store.git
 ```
+
+Then, in your project's folder, one line for each design you want:
+
+```bash
+dart pub global run flutils_store:add slide_to_confirm
+```
+
+It puts the design alone in `lib/slide_to_confirm/`. Import the file named after
+the folder; the design's own README shows how to use it.
+
+**Want the page of the video too?** Add `--example`, and it comes beside it as
+`lib/slide_to_confirm_example.dart`:
+
+```bash
+dart pub global run flutils_store:add slide_to_confirm --example
+```
+
+`--to lib/ui` puts it elsewhere, and `--force` replaces the one you have,
+your changes in it included.
+
+By hand: copy the folder `lib/<section>/<design>/` into your project's `lib/`,
+and `<design>_example.dart` beside it if you want the page. Or, with Node:
+`npx degit ao307/flutils_store/lib/<section>/<design> lib/<design>`.
 
 ## Sections
 
@@ -37,7 +55,8 @@ npx degit ao307/flutils_store/lib/<section>/<design> lib/<design>
 - Used like a library: it wraps your own widgets, and every option, callback and
   controller function is documented in the code.
 - Works right-to-left and left-to-right, in light and dark.
-- Has an entry file named after the folder, and a `README.md` with a sample.
+- Has an entry file named after the folder, a `README.md` with a sample, and its
+  page from the video beside it, `<design>_example.dart`.
 
 `flutter test` checks the first two rules and the last one for every folder.
 

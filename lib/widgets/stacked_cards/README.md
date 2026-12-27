@@ -5,8 +5,18 @@ any widget, and a bank card comes ready in the folder.
 
 ## Use it
 
-1. Copy this folder into your project's `lib/`.
+1. In your project's folder, run (the first line is needed only once):
+
+   ```bash
+   dart pub global activate -s git https://github.com/ao307/flutils_store.git
+   dart pub global run flutils_store:add stacked_cards
+   ```
+
+   Or copy this folder into your project's `lib/` by hand.
 2. Import `stacked_cards.dart`.
+
+The page of the video is [`stacked_cards_example.dart`](../stacked_cards_example.dart): add
+`--example` to the second line to get it too.
 
 ```dart
 import 'package:flutter/material.dart';

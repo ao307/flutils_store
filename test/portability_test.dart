@@ -7,11 +7,19 @@ import '../tool/portability.dart';
 const _readme = '# Glow button';
 const _widget = "import 'package:flutter/material.dart';\n";
 
-/// Writes [files] under a throwaway `lib/` and returns what is wrong there.
-List<String> _check(Map<String, String> files) {
+/// Writes [files] under a throwaway `lib/`, with the example of each design,
+/// and returns what is wrong there.
+List<String> _check(Map<String, String> files, {bool examples = true}) {
   final lib = Directory.systemTemp.createTempSync('portability_');
   addTearDown(() => lib.deleteSync(recursive: true));
-  for (final MapEntry(key: path, value: content) in files.entries) {
+  final all = {
+    if (examples)
+      for (final path in files.keys)
+        if (path.split('/') case [final section, final design, _, ...])
+          '$section/${design}_example.dart': _widget,
+    ...files,
+  };
+  for (final MapEntry(key: path, value: content) in all.entries) {
     File('${lib.path}/$path')
       ..createSync(recursive: true)
       ..writeAsStringSync(content);
@@ -71,6 +79,32 @@ void main() {
         'buttons/glow_button/README.md': _readme,
       });
       expect(problems, isEmpty);
+    });
+  });
+
+  group('the example of a design', () {
+    List<String> check(String source) => _check({
+      'buttons/glow_button/glow_button.dart': _widget,
+      'buttons/glow_button/README.md': _readme,
+      'buttons/glow_button_example.dart': source,
+    });
+
+    test('uses it through its entry file', () {
+      expect(check("import 'glow_button/glow_button.dart';"), isEmpty);
+      expect(check("import 'glow_button/src/a.dart';"), hasLength(1));
+      expect(check("import 'package:gap/gap.dart';"), hasLength(1));
+      expect(check("import 'dart:io';"), hasLength(1));
+    });
+
+    test('is there, and belongs to a design', () {
+      expect(
+        _check({
+          'buttons/glow_button/glow_button.dart': _widget,
+          'buttons/glow_button/README.md': _readme,
+        }, examples: false),
+        hasLength(1),
+      );
+      expect(_check({'buttons/lost_example.dart': _widget}), hasLength(1));
     });
   });
 

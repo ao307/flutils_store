@@ -3,6 +3,10 @@ description: "Free Flutter designs. Copy one folder into your project and use it
 publish_to: 'none'
 version: 0.1.0
 
+# dart pub global run flutils_store:add <design>
+executables:
+  add:
+
 environment:
   sdk: ^3.10.4
 

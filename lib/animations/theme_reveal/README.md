@@ -5,8 +5,18 @@ the whole screen from the button.
 
 ## Use it
 
-1. Copy this folder into your project's `lib/`.
+1. In your project's folder, run (the first line is needed only once):
+
+   ```bash
+   dart pub global activate -s git https://github.com/ao307/flutils_store.git
+   dart pub global run flutils_store:add theme_reveal
+   ```
+
+   Or copy this folder into your project's `lib/` by hand.
 2. Import `theme_reveal.dart`.
+
+The page of the video is [`theme_reveal_example.dart`](../theme_reveal_example.dart): add
+`--example` to the second line to get it too.
 
 ```dart
 import 'package:flutter/material.dart';

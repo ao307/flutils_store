@@ -13,6 +13,9 @@ const sections = {
   'animations',
 };
 
+/// How the file of a design's example page ends.
+const _exampleEnd = '_example.dart';
+
 final _snakeCase = RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$');
 
 /// The Dart libraries that work on every platform Flutter runs on.
@@ -79,11 +82,26 @@ List<String> _sectionProblems(Directory section, String name) {
     final design = _nameOf(entry);
     if (entry is Directory) {
       problems.addAll(_designProblems(entry, 'lib/$name/$design', design));
+    } else if (design.endsWith(_exampleEnd)) {
+      problems.addAll(_exampleProblems(entry as File, 'lib/$name/$design'));
     } else if (design != '.gitkeep') {
       problems.add('lib/$name/$design: a design is a folder, not a file');
     }
   }
   return problems;
+}
+
+/// An example sits beside its design, not in it, and uses it as anyone would:
+/// through its entry file alone. Copied beside the folder, it works as it is.
+List<String> _exampleProblems(File file, String path) {
+  final design = _nameOf(file).replaceFirst(_exampleEnd, '');
+  final folder = Directory('${file.parent.path}/$design');
+  if (!folder.existsSync()) return ['$path: there is no design $design'];
+  return _sourceProblems(
+    file,
+    path,
+    (target) => target == '$design/$design.dart' || _isAnywhere(target),
+  );
 }
 
 List<String> _designProblems(Directory folder, String path, String name) {
@@ -94,26 +112,35 @@ List<String> _designProblems(Directory folder, String path, String name) {
       '$path: missing its entry file $name.dart',
     if (!File('${folder.path}/README.md').existsSync())
       '$path: missing its README.md',
+    if (!File('${folder.path}$_exampleEnd').existsSync())
+      '$path: missing its example, $name$_exampleEnd beside the folder',
     for (final file in files)
       if (file.path.endsWith('.dart'))
-        ..._sourceProblems(file, folder, path)
+        ..._sourceProblems(
+          file,
+          '$path/${_nameOf(file)}',
+          (target) => _isPortable(target, file, folder),
+        )
       else if (_nameOf(file) != 'README.md')
         '$path/${_nameOf(file)}: only Dart files and README.md can be copied '
             'with no setup',
   ];
 }
 
-List<String> _sourceProblems(File file, Directory folder, String path) {
+List<String> _sourceProblems(
+  File file,
+  String label,
+  bool Function(String target) isPortable,
+) {
   final source = file.readAsStringSync().replaceAllMapped(
     _stringOrComment,
     (match) => match.group(1) ?? ' ',
   );
-  final label = '$path/${_nameOf(file)}';
   return [
     for (final directive in _directive.allMatches(source))
       // A conditional import names more than one file.
       for (final quoted in _quoted.allMatches(directive.group(2)!))
-        if (!_isPortable(quoted.group(1)!, file, folder))
+        if (!isPortable(quoted.group(1)!))
           '$label: ${directive.group(1)} of ${quoted.group(1)} will not '
               'work in every project',
     if (_asset.hasMatch(source))
@@ -123,12 +150,14 @@ List<String> _sourceProblems(File file, Directory folder, String path) {
   ];
 }
 
+/// Whether [target] is there in every Flutter project.
+bool _isAnywhere(String target) => target.startsWith('dart:')
+    ? _dartLibraries.contains(target.substring('dart:'.length))
+    : target.startsWith('package:flutter/');
+
 bool _isPortable(String target, File from, Directory folder) {
-  if (target.startsWith('dart:')) {
-    return _dartLibraries.contains(target.substring('dart:'.length));
-  }
-  if (target.startsWith('package:')) {
-    return target.startsWith('package:flutter/');
+  if (target.startsWith('dart:') || target.startsWith('package:')) {
+    return _isAnywhere(target);
   }
   final root = folder.absolute.uri.normalizePath().path;
   return from.absolute.uri.resolve(target).path.startsWith(root);

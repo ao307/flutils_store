@@ -3,10 +3,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A function that returns a widget has no element of its own: it runs again
-/// with every rebuild around it and can never be `const`. Only `build` may.
+/// with every rebuild around it and can never be `const`. Only
+/// `build` may, and the two that a `PageRoute` has to override.
 final _widgetFunction = RegExp(
   r'^\s*(?:static\s+)?(?:List<Widget>|(?:\w*Widget))\??\s+'
-  r'(?!build\b|Function\b)\w+\s*(?:\(|=>)|^\s*(?:static\s+)?Widget\??\s+get\s',
+  r'(?!(?:build|buildPage|buildTransitions|Function)\b)\w+\s*(?:\(|=>)|^\s*(?:static\s+)?Widget\??\s+get\s',
   multiLine: true,
 );
 
