@@ -8,9 +8,9 @@ import 'liquid_nav_bar/liquid_nav_bar.dart';
 void main() => runApp(
   MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorSchemeSeed: _moods[0].deep),
+    theme: ThemeData(colorSchemeSeed: _violet.deep),
     darkTheme: ThemeData(
-      colorSchemeSeed: _moods[0].deep,
+      colorSchemeSeed: _violet.deep,
       brightness: Brightness.dark,
     ),
     home: const LiquidNavBarExample(),
@@ -20,83 +20,55 @@ void main() => runApp(
 /// The two colours of one part of the app.
 typedef _Mood = ({Color deep, Color bright});
 
-const List<_Mood> _moods = [
-  (deep: Color(0xFF5B34D6), bright: Color(0xFFB58CFF)),
-  (deep: Color(0xFF0B6B8A), bright: Color(0xFF5ED6E6)),
-  (deep: Color(0xFFC22A5E), bright: Color(0xFFFF9BB0)),
-  (deep: Color(0xFF9A4A06), bright: Color(0xFFFFC46B)),
-];
+const _violet = (deep: Color(0xFF5B34D6), bright: Color(0xFFB58CFF));
+const _teal = (deep: Color(0xFF0B6B8A), bright: Color(0xFF5ED6E6));
+const _rose = (deep: Color(0xFFC22A5E), bright: Color(0xFFFF9BB0));
+const _amber = (deep: Color(0xFF9A4A06), bright: Color(0xFFFFC46B));
 
 const _onPicture = Color(0xFFFFFFFF);
 
-/// The page of the video: a small music app, moved by the bar. Every part has
-/// its own colour, and the drop takes it on its way.
-class LiquidNavBarExample extends StatefulWidget {
+/// The page of the video: a small music app, moved by the bar.
+///
+/// This class is all it takes to use the bar. Everything under it is only the
+/// music app that is shown in it.
+class LiquidNavBarExample extends StatelessWidget {
   /// Creates the page.
   const LiquidNavBarExample({super.key});
 
   @override
-  State<LiquidNavBarExample> createState() => _LiquidNavBarExampleState();
-}
-
-class _LiquidNavBarExampleState extends State<LiquidNavBarExample> {
-  int _index = 0;
-
-  @override
   Widget build(BuildContext context) {
     final words = _Words.of(context);
-    return Scaffold(
-      extendBody: true,
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 420),
-        switchInCurve: Curves.easeOut,
-        switchOutCurve: Curves.easeIn,
-        child: _Part(
-          key: ValueKey(_index),
-          part: words.parts[_index],
-          mood: _moods[_index],
-          seed: _index,
+    return LiquidNavBar(
+      items: [
+        LiquidNavItem(
+          icon: const Icon(Icons.graphic_eq_rounded),
+          label: words.listen.name,
+          color: _violet.deep,
+          page: _Part(part: words.listen, mood: _violet, seed: 0),
         ),
-      ),
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(end: _moods[_index].deep),
-            duration: const Duration(milliseconds: 620),
-            builder: (context, color, _) => LiquidNavBar(
-              currentIndex: _index,
-              onChanged: (index) => setState(() => _index = index),
-              style: LiquidNavStyle(
-                dropColor: color,
-                activeIconColor: _onPicture,
-              ),
-              items: [
-                LiquidNavItem(
-                  icon: const Icon(Icons.graphic_eq_rounded),
-                  label: words.parts[0].name,
-                ),
-                LiquidNavItem(
-                  icon: const Icon(Icons.search_rounded),
-                  label: words.parts[1].name,
-                ),
-                LiquidNavItem(
-                  icon: const Icon(Icons.favorite_border_rounded),
-                  activeIcon: const Icon(Icons.favorite_rounded),
-                  label: words.parts[2].name,
-                  badge: const Badge(),
-                ),
-                LiquidNavItem(
-                  icon: const Icon(Icons.person_outline_rounded),
-                  activeIcon: const Icon(Icons.person_rounded),
-                  label: words.parts[3].name,
-                ),
-              ],
-            ),
-          ),
+        LiquidNavItem(
+          icon: const Icon(Icons.search_rounded),
+          label: words.search.name,
+          color: _teal.deep,
+          page: _Part(part: words.search, mood: _teal, seed: 1),
         ),
-      ),
+        LiquidNavItem(
+          icon: const Icon(Icons.favorite_border_rounded),
+          activeIcon: const Icon(Icons.favorite_rounded),
+          label: words.loved.name,
+          color: _rose.deep,
+          badge: 3,
+          page: _Part(part: words.loved, mood: _rose, seed: 2),
+        ),
+        LiquidNavItem(
+          icon: const Icon(Icons.person_outline_rounded),
+          activeIcon: const Icon(Icons.person_rounded),
+          label: words.you.name,
+          color: _amber.deep,
+          dot: true,
+          page: _Part(part: words.you, mood: _amber, seed: 3),
+        ),
+      ],
     );
   }
 }
@@ -112,15 +84,23 @@ typedef _PartWords = ({
 
 /// The words of the page, in the direction it is read.
 class _Words {
-  const _Words(this.parts);
+  const _Words({
+    required this.listen,
+    required this.search,
+    required this.loved,
+    required this.you,
+  });
 
   factory _Words.of(BuildContext context) =>
       Directionality.of(context) == TextDirection.rtl ? _arabic : _english;
 
-  final List<_PartWords> parts;
+  final _PartWords listen;
+  final _PartWords search;
+  final _PartWords loved;
+  final _PartWords you;
 
-  static const _english = _Words([
-    (
+  static const _english = _Words(
+    listen: (
       name: 'Listen',
       title: 'Good evening',
       cover: 'Night drive',
@@ -132,7 +112,7 @@ class _Words {
         ('After the rain', '3:21'),
       ],
     ),
-    (
+    search: (
       name: 'Search',
       title: 'Find something new',
       cover: 'Deep focus',
@@ -144,7 +124,7 @@ class _Words {
         ('Low tide', '3:02'),
       ],
     ),
-    (
+    loved: (
       name: 'Loved',
       title: 'Your favourites',
       cover: 'On repeat',
@@ -156,7 +136,7 @@ class _Words {
         ('Heartbeat', '3:30'),
       ],
     ),
-    (
+    you: (
       name: 'You',
       title: 'Your year in sound',
       cover: 'Golden days',
@@ -168,10 +148,10 @@ class _Words {
         ('Harvest', '2:55'),
       ],
     ),
-  ]);
+  );
 
-  static const _arabic = _Words([
-    (
+  static const _arabic = _Words(
+    listen: (
       name: 'استمع',
       title: 'مساء الخير',
       cover: 'طريق الليل',
@@ -183,7 +163,7 @@ class _Words {
         ('بعد المطر', '3:21'),
       ],
     ),
-    (
+    search: (
       name: 'بحث',
       title: 'اكتشف الجديد',
       cover: 'تركيز عميق',
@@ -195,7 +175,7 @@ class _Words {
         ('الجَزر', '3:02'),
       ],
     ),
-    (
+    loved: (
       name: 'المفضلة',
       title: 'أغانيك المفضلة',
       cover: 'على التكرار',
@@ -207,7 +187,7 @@ class _Words {
         ('نبضة', '3:30'),
       ],
     ),
-    (
+    you: (
       name: 'حسابي',
       title: 'عامك مع الموسيقى',
       cover: 'أيام ذهبية',
@@ -219,16 +199,11 @@ class _Words {
         ('الحصاد', '2:55'),
       ],
     ),
-  ]);
+  );
 }
 
 class _Part extends StatelessWidget {
-  const _Part({
-    super.key,
-    required this.part,
-    required this.mood,
-    required this.seed,
-  });
+  const _Part({required this.part, required this.mood, required this.seed});
 
   final _PartWords part;
   final _Mood mood;
@@ -244,12 +219,12 @@ class _Part extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
-            // Clear of the bar and the drop over it.
+            // The bar floats over the end of the list.
             padding: EdgeInsets.fromLTRB(
               20,
               12,
               20,
-              MediaQuery.paddingOf(context).bottom + 48,
+              12 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
               Text(

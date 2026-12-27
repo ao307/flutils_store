@@ -28,6 +28,7 @@ class LiquidNavStyle {
     this.labelColor,
     this.labelStyle,
     this.labels = LiquidNavLabels.selected,
+    this.maxWidth,
     this.margin = const EdgeInsets.fromLTRB(16, 0, 16, 12),
     this.radius = 28,
     this.sidePadding = 14,
@@ -39,7 +40,9 @@ class LiquidNavStyle {
     this.iconSize = 24,
     this.duration = const Duration(milliseconds: 620),
     this.curve = Curves.easeInOutCubic,
+    this.pageDuration = const Duration(milliseconds: 420),
   }) : assert(radius >= 0, 'radius cannot be negative'),
+       assert(maxWidth == null || maxWidth > 0, 'maxWidth must be over 0'),
        assert(sidePadding >= 0, 'sidePadding cannot be negative'),
        assert(dropSize > 0, 'dropSize must be more than 0'),
        assert(dropGap >= 0, 'dropGap cannot be negative'),
@@ -77,6 +80,10 @@ class LiquidNavStyle {
   /// Which names show.
   final LiquidNavLabels labels;
 
+  /// The widest the bar gets, in the middle of a wider screen. By default 480
+  /// for a bar that floats, and no limit for one that touches the edge.
+  final double? maxWidth;
+
   /// The space around the bar. With none at the bottom, the bar reaches the
   /// edge of the screen and keeps its items above the system's own bar.
   final EdgeInsets margin;
@@ -111,6 +118,9 @@ class LiquidNavStyle {
   /// The curve of its way along the bar.
   final Curve curve;
 
+  /// How long one page takes to fade into another.
+  final Duration pageDuration;
+
   /// The same style with some values changed.
   LiquidNavStyle copyWith({
     Color? barColor,
@@ -122,6 +132,7 @@ class LiquidNavStyle {
     Color? labelColor,
     TextStyle? labelStyle,
     LiquidNavLabels? labels,
+    double? maxWidth,
     EdgeInsets? margin,
     double? radius,
     double? sidePadding,
@@ -133,6 +144,7 @@ class LiquidNavStyle {
     double? iconSize,
     Duration? duration,
     Curve? curve,
+    Duration? pageDuration,
   }) => LiquidNavStyle(
     barColor: barColor ?? this.barColor,
     borderColor: borderColor ?? this.borderColor,
@@ -143,6 +155,7 @@ class LiquidNavStyle {
     labelColor: labelColor ?? this.labelColor,
     labelStyle: labelStyle ?? this.labelStyle,
     labels: labels ?? this.labels,
+    maxWidth: maxWidth ?? this.maxWidth,
     margin: margin ?? this.margin,
     radius: radius ?? this.radius,
     sidePadding: sidePadding ?? this.sidePadding,
@@ -154,5 +167,6 @@ class LiquidNavStyle {
     iconSize: iconSize ?? this.iconSize,
     duration: duration ?? this.duration,
     curve: curve ?? this.curve,
+    pageDuration: pageDuration ?? this.pageDuration,
   );
 }

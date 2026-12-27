@@ -175,7 +175,7 @@ void main() {
 
   testWidgets('the bar changes the page', (tester) async {
     await _pump(tester, const LiquidNavBarExample());
-    await tester.tap(find.bySemanticsLabel('Loved'));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Loved')));
     await tester.pumpAndSettle();
     expect(find.text('On repeat'), findsOneWidget);
   });

@@ -52,7 +52,7 @@ void main() {
   _record('liquid_nav_bar', const LiquidNavBarExample(), (film) async {
     await film.wait(600);
     for (final part in ['Search', 'You', 'Loved', 'Listen']) {
-      await film.tap(find.bySemanticsLabel(part));
+      await film.tap(find.bySemanticsLabel(RegExp('^$part')));
       await film.wait(1150);
     }
   });
