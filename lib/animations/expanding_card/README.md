@@ -3,6 +3,8 @@
 A card that grows into a whole page where it stands, and goes back to its place
 when the page is closed or pulled down.
 
+<img src="https://raw.githubusercontent.com/ao307/flutils_store/main/media/expanding_card.gif" width="300" alt="Expanding card">
+
 ## Use it
 
 1. In your project's folder, run (the first line is needed only once):

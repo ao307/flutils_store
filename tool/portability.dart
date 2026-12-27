@@ -16,6 +16,9 @@ const sections = {
 /// How the file of a design's example page ends.
 const _exampleEnd = '_example.dart';
 
+const _mediaAddress =
+    'https://raw.githubusercontent.com/ao307/flutils_store/main/media';
+
 final _snakeCase = RegExp(r'^[a-z][a-z0-9]*(_[a-z0-9]+)*$');
 
 /// The Dart libraries that work on every platform Flutter runs on.
@@ -63,6 +66,26 @@ List<String> portabilityProblems(Directory lib) {
     }
   }
   return problems;
+}
+
+/// The designs under [lib] whose README does not show `media/<design>.gif`, or
+/// that have no such picture. A picture is not copied with the folder, so its
+/// address in there is a whole one.
+List<String> pictureProblems(Directory lib, Directory media) => [
+  for (final section in lib.listSync().whereType<Directory>())
+    for (final design in section.listSync().whereType<Directory>())
+      ..._pictureProblems(design, _nameOf(design), media),
+];
+
+List<String> _pictureProblems(Directory folder, String name, Directory media) {
+  final readme = File('${folder.path}/README.md');
+  return [
+    if (!File('${media.path}/$name.gif').existsSync())
+      '$name: missing media/$name.gif, see tool/record_examples.dart',
+    if (!readme.existsSync() ||
+        !readme.readAsStringSync().contains('"$_mediaAddress/$name.gif"'))
+      '$name: its README does not show $_mediaAddress/$name.gif',
+  ];
 }
 
 /// A design's name is its id in the studio app, whatever its section.

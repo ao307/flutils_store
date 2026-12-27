@@ -82,6 +82,18 @@ void main() {
     });
   });
 
+  test('every design shows itself moving in its README', () {
+    expect(pictureProblems(Directory('lib'), Directory('media')), isEmpty);
+  });
+
+  test('a design with no picture is refused', () {
+    final root = Directory.systemTemp.createTempSync('picture_');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final lib = Directory('${root.path}/lib');
+    Directory('${lib.path}/buttons/glow').createSync(recursive: true);
+    expect(pictureProblems(lib, Directory('${root.path}/media')), hasLength(2));
+  });
+
   group('the example of a design', () {
     List<String> check(String source) => _check({
       'buttons/glow_button/glow_button.dart': _widget,

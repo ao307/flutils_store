@@ -3,6 +3,8 @@
 A pile of cards: drag the front one away and the next comes forward. A card is
 any widget, and a bank card comes ready in the folder.
 
+<img src="https://raw.githubusercontent.com/ao307/flutils_store/main/media/stacked_cards.gif" width="300" alt="Stacked cards">
+
 ## Use it
 
 1. In your project's folder, run (the first line is needed only once):

@@ -3,6 +3,8 @@
 A light/dark switch: the sun turns into a moon, and the new theme spreads over
 the whole screen from the button.
 
+<img src="https://raw.githubusercontent.com/ao307/flutils_store/main/media/theme_reveal.gif" width="300" alt="Theme reveal">
+
 ## Use it
 
 1. In your project's folder, run (the first line is needed only once):

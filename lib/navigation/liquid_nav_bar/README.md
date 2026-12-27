@@ -3,6 +3,8 @@
 A bottom bar whose edge flows around the chosen icon: the drop sinks into the
 bar, slides along, and rises under the next one.
 
+<img src="https://raw.githubusercontent.com/ao307/flutils_store/main/media/liquid_nav_bar.gif" width="300" alt="Liquid navigation bar">
+
 ## Use it
 
 1. In your project's folder, run (the first line is needed only once):

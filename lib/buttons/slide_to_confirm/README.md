@@ -3,6 +3,8 @@
 A button that is slid, not tapped, for what should never happen by accident. It
 loads while your work runs, then ends with a tick, or shakes and goes back.
 
+<img src="https://raw.githubusercontent.com/ao307/flutils_store/main/media/slide_to_confirm.gif" width="300" alt="Slide to confirm">
+
 ## Use it
 
 1. In your project's folder, run (the first line is needed only once):

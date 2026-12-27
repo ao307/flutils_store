@@ -3,6 +3,20 @@
 Free Flutter designs. Each design is one folder that works in any Flutter
 project: Flutter only, no extra packages, no assets, nothing to set up.
 
+## The designs
+
+<table>
+<tr>
+<td align="center"><a href="lib/buttons/slide_to_confirm"><img src="media/slide_to_confirm.gif" width="220" alt="Slide to confirm"><br>Slide to confirm</a></td>
+<td align="center"><a href="lib/navigation/liquid_nav_bar"><img src="media/liquid_nav_bar.gif" width="220" alt="Liquid navigation bar"><br>Liquid navigation bar</a></td>
+<td align="center"><a href="lib/animations/expanding_card"><img src="media/expanding_card.gif" width="220" alt="Expanding card"><br>Expanding card</a></td>
+</tr>
+<tr>
+<td align="center"><a href="lib/animations/theme_reveal"><img src="media/theme_reveal.gif" width="220" alt="Theme reveal"><br>Theme reveal</a></td>
+<td align="center"><a href="lib/widgets/stacked_cards"><img src="media/stacked_cards.gif" width="220" alt="Stacked cards"><br>Stacked cards</a></td>
+</tr>
+</table>
+
 ## Use a design
 
 Once on your computer:
@@ -57,6 +71,7 @@ and `<design>_example.dart` beside it if you want the page. Or, with Node:
 - Works right-to-left and left-to-right, in light and dark.
 - Has an entry file named after the folder, a `README.md` with a sample, and its
   page from the video beside it, `<design>_example.dart`.
+- Shows itself moving: `media/<design>.gif`, recorded from that page.
 
 `flutter test` checks the first two rules and the last one for every folder.
 
